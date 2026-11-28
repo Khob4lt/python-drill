@@ -2,7 +2,7 @@
 
 Révision éclair du langage Python sur téléphone (PWA, hors ligne).
 
-- `questions/*.json` : le contenu. Types `output` (que s'affiche-t-il ?) et `blank` (compléter `___`).
+- `questions/*.json` et `lessons/*.json` : le contenu (5 thèmes : str, list, dict, set, loop). Types `output` (que s'affiche-t-il ?) et `blank` (compléter `___`).
 - `python3 tools/verify.py` : exécute chaque question dans un vrai Python et refuse toute réponse fausse. **À lancer après toute modification des questions.**
 - `engine.js` : moteur de répétition espacée (à écrire, voir `ENGINE.md`).
 - `app.js` / `style.css` / `index.html` : interface.

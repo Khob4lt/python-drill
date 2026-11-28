@@ -1,0 +1,187 @@
+{
+ "theme": "loop",
+ "sections": [
+  {
+   "id": "lp-range",
+   "title": "range",
+   "text": "`range(fin)`, `range(début, fin)`, `range(début, fin, pas)` : la fin est EXCLUE, comme dans une tranche. Un pas négatif compte à rebours. `range` est paresseux : `list(range(...))` pour l'afficher.",
+   "examples": [
+    {
+     "code": "print(list(range(4)))",
+     "out": "[0, 1, 2, 3]"
+    },
+    {
+     "code": "print(list(range(2, 9, 3)))",
+     "out": "[2, 5, 8]"
+    },
+    {
+     "code": "print(list(range(4, 0, -1)))",
+     "out": "[4, 3, 2, 1]"
+    },
+    {
+     "code": "print(sum(range(1, 5)))",
+     "out": "10"
+    }
+   ],
+   "questions": [
+    "loop-01",
+    "loop-02",
+    "loop-03",
+    "loop-b22"
+   ]
+  },
+  {
+   "id": "lp-flux",
+   "title": "break, continue et else",
+   "text": "`break` sort de la boucle, `continue` passe directement à l'itération suivante. Le bloc `else` d'une boucle ne s'exécute que si elle se termine SANS `break`.",
+   "examples": [
+    {
+     "code": "for i in range(5):\n    if i == 3:\n        break\nprint(i)",
+     "out": "3"
+    },
+    {
+     "code": "s = 0\nfor i in range(4):\n    if i == 1:\n        continue\n    s += i\nprint(s)",
+     "out": "5"
+    },
+    {
+     "code": "for i in range(2):\n    pass\nelse:\n    print(\"sans break\")",
+     "out": "sans break"
+    }
+   ],
+   "questions": [
+    "loop-06",
+    "loop-07",
+    "loop-08",
+    "loop-09",
+    "loop-b23"
+   ]
+  },
+  {
+   "id": "lp-while",
+   "title": "while, variable de boucle, boucles imbriquées",
+   "text": "`while condition:` répète tant que la condition est vraie : il faut prévoir ce qui la rend fausse, sinon la boucle est infinie. La variable d'une boucle `for` existe encore après la boucle, avec sa dernière valeur. Dans deux boucles imbriquées, la boucle intérieure recommence à chaque tour de l'extérieure.",
+   "examples": [
+    {
+     "code": "n = 10\nwhile n > 3:\n    n -= 4\nprint(n)",
+     "out": "2"
+    },
+    {
+     "code": "for i in range(4):\n    pass\nprint(i)",
+     "out": "3"
+    },
+    {
+     "code": "for i in range(2):\n    for j in range(3):\n        pass\nprint(i, j)",
+     "out": "1 2"
+    }
+   ],
+   "questions": [
+    "loop-04",
+    "loop-05",
+    "loop-20",
+    "loop-b24"
+   ]
+  },
+  {
+   "id": "lp-verite",
+   "title": "Vérité, and / or, comparaisons",
+   "text": "Sont faux : `0`, `0.0`, `\"\"`, `[]`, `{}`, `set()`, `None`, `False`. Tout le reste est vrai, y compris `\"0\"` et `[0]`. `a or b` renvoie le premier opérande vrai, `a and b` le premier faux (sinon le dernier) : ce sont des valeurs, pas forcément des booléens. Les comparaisons s'enchaînent : `1 < x < 3`. `is` teste l'identité (à réserver à `None`). `any` : au moins un élément vrai ; `all` : tous vrais.",
+   "examples": [
+    {
+     "code": "print(bool([]), bool(\"0\"))",
+     "out": "False True"
+    },
+    {
+     "code": "print(0 or \"x\", \"a\" and \"b\")",
+     "out": "x b"
+    },
+    {
+     "code": "x = 2\nprint(1 < x < 3, 3 < x < 1)",
+     "out": "True False"
+    },
+    {
+     "code": "print(any([0, 2]), all([1, 0]))",
+     "out": "True False"
+    },
+    {
+     "code": "print(None is None, None == False)",
+     "out": "True False"
+    }
+   ],
+   "questions": [
+    "loop-10",
+    "loop-11",
+    "loop-12",
+    "loop-14",
+    "loop-15",
+    "loop-18",
+    "loop-b27"
+   ]
+  },
+  {
+   "id": "lp-cond",
+   "title": "if / elif / else",
+   "text": "Dans une chaîne `if / elif / else`, seule la première branche dont la condition est vraie s'exécute. Forme courte : `valeur_si_vrai if condition else valeur_si_faux`.",
+   "examples": [
+    {
+     "code": "x = 3\nif x > 5:\n    print(\"a\")\nelif x > 2:\n    print(\"b\")\nelse:\n    print(\"c\")",
+     "out": "b"
+    },
+    {
+     "code": "x = 3\nprint(\"grand\" if x > 5 else \"petit\")",
+     "out": "petit"
+    }
+   ],
+   "questions": [
+    "loop-13",
+    "loop-16",
+    "loop-b25"
+   ]
+  },
+  {
+   "id": "lp-agreger",
+   "title": "Compter et agréger",
+   "text": "Une expression génératrice (une compréhension sans crochets) peut alimenter directement `sum`, `max`, `any`... sans créer de liste. `sum(1 for ... if ...)` compte les éléments qui vérifient une condition.",
+   "examples": [
+    {
+     "code": "print(sum(i * i for i in range(4)))",
+     "out": "14"
+    },
+    {
+     "code": "print(sum(1 for c in \"hello\" if c == \"l\"))",
+     "out": "2"
+    },
+    {
+     "code": "print(max(len(w) for w in [\"a\", \"abc\", \"ab\"]))",
+     "out": "3"
+    }
+   ],
+   "questions": [
+    "loop-17",
+    "loop-21",
+    "loop-b26"
+   ]
+  },
+  {
+   "id": "lp-pieges",
+   "title": "Modifier une liste pendant qu'on la parcourt",
+   "text": "Supprimer des éléments d'une liste pendant qu'on la parcourt décale les indices : la boucle saute des éléments. Deux remèdes : parcourir une copie (`for n in x[:]`) ou construire une nouvelle liste avec une compréhension.",
+   "examples": [
+    {
+     "code": "x = [0, 0, 1]\nfor n in x:\n    if n == 0:\n        x.remove(n)\nprint(x)",
+     "out": "[0, 1]"
+    },
+    {
+     "code": "x = [0, 0, 1]\nfor n in x[:]:\n    if n == 0:\n        x.remove(n)\nprint(x)",
+     "out": "[1]"
+    },
+    {
+     "code": "x = [0, 0, 1]\nprint([n for n in x if n != 0])",
+     "out": "[1]"
+    }
+   ],
+   "questions": [
+    "loop-19"
+   ]
+  }
+ ]
+}

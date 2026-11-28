@@ -12,8 +12,10 @@ import contextlib
 import io
 import json
 import sys
+import warnings
 from pathlib import Path
 
+warnings.simplefilter("ignore")  # ex. `"a" is d` émet un SyntaxWarning sans importance ici
 ROOT = Path(__file__).resolve().parent.parent / "questions"
 
 
@@ -88,8 +90,26 @@ def check_lessons(theme_file: str, qids: set[str]) -> int:
     return bad
 
 
+def check_service_worker() -> int:
+    """sw.js doit lister exactement les fichiers de contenu : un fichier absent du disque ferait
+    échouer l'installation du cache hors ligne, un fichier oublié ne serait pas disponible hors ligne."""
+    import re
+    base = ROOT.parent
+    listed = set(re.findall(r'"((?:questions|lessons)/[^"]+\.json)"', (base / "sw.js").read_text()))
+    on_disk = {f"{d}/{p.name}" for d in ("questions", "lessons") for p in (base / d).glob("*.json")}
+    bad = 0
+    for f in sorted(listed - on_disk):
+        print(f"[sw.js] fichier listé mais absent : {f}")
+        bad += 1
+    for f in sorted(on_disk - listed):
+        print(f"[sw.js] fichier non listé (introuvable hors ligne) : {f}")
+        bad += 1
+    return bad
+
+
 def main() -> int:
-    bad = total = 0
+    bad = check_service_worker()
+    total = 0
     ids = set()
     for name in json.loads((ROOT / "index.json").read_text()):
         data = json.loads((ROOT / name).read_text())

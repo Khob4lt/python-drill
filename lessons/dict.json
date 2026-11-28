@@ -1,0 +1,157 @@
+{
+ "theme": "dict",
+ "sections": [
+  {
+   "id": "d-acces",
+   "title": "Lire, ajouter, supprimer",
+   "text": "Un dictionnaire associe des clés à des valeurs. `d[clé]` lit la valeur et lève `KeyError` si la clé est absente. `d[clé] = v` ajoute ou remplace. `del d[clé]` supprime. `clé in d` teste la présence d'une CLÉ, jamais d'une valeur. `len(d)` compte les paires.",
+   "examples": [
+    {
+     "code": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(d)",
+     "out": "{'a': 1, 'b': 2}"
+    },
+    {
+     "code": "d = {\"a\": 1, \"b\": 2}\ndel d[\"a\"]\nprint(d)",
+     "out": "{'b': 2}"
+    },
+    {
+     "code": "d = {\"x\": 2}\nprint(\"x\" in d, 2 in d)",
+     "out": "True False"
+    },
+    {
+     "code": "d = {\"a\": 1}\ntry:\n    d[\"b\"]\nexcept KeyError:\n    print(\"absente\")",
+     "out": "absente"
+    }
+   ],
+   "questions": [
+    "dict-01",
+    "dict-04",
+    "dict-08",
+    "dict-22",
+    "dict-b29"
+   ]
+  },
+  {
+   "id": "d-defaut",
+   "title": "get, pop, setdefault, Counter",
+   "text": "Pour éviter `KeyError` : `d.get(clé)` renvoie `None` si la clé est absente, `d.get(clé, défaut)` renvoie le défaut. `d.pop(clé)` retire et renvoie la valeur (`KeyError` si absente, sauf si on donne un défaut). `d.setdefault(clé, défaut)` renvoie la valeur existante, ou ajoute la clé avec le défaut puis le renvoie. Pour compter, `collections.Counter` renvoie 0 pour une clé absente.",
+   "examples": [
+    {
+     "code": "d = {\"a\": 1}\nprint(d.get(\"z\"), d.get(\"z\", 0))",
+     "out": "None 0"
+    },
+    {
+     "code": "d = {\"a\": 1}\nprint(d.pop(\"a\"), d)",
+     "out": "1 {}"
+    },
+    {
+     "code": "d = {}\nprint(d.setdefault(\"k\", []), d)",
+     "out": "[] {'k': []}"
+    },
+    {
+     "code": "from collections import Counter\nc = Counter(\"aab\")\nprint(c[\"a\"], c[\"z\"])",
+     "out": "2 0"
+    }
+   ],
+   "questions": [
+    "dict-02",
+    "dict-03",
+    "dict-09",
+    "dict-11",
+    "dict-20",
+    "dict-21",
+    "dict-b25",
+    "dict-b30"
+   ]
+  },
+  {
+   "id": "d-maj",
+   "title": "Fusionner et partager",
+   "text": "`d.update(autre)` ajoute les paires de `autre` et écrase les clés déjà présentes. Comme pour les listes, `e = d` ne copie rien : `d` et `e` désignent le MÊME dictionnaire. `d.copy()` fait une copie superficielle.",
+   "examples": [
+    {
+     "code": "d = {\"a\": 1}\nd.update({\"a\": 9, \"c\": 3})\nprint(d)",
+     "out": "{'a': 9, 'c': 3}"
+    },
+    {
+     "code": "d = {\"a\": 1}\ne = d\ne[\"z\"] = 0\nprint(d)",
+     "out": "{'a': 1, 'z': 0}"
+    },
+    {
+     "code": "d = {\"a\": 1}\ne = d.copy()\ne[\"z\"] = 0\nprint(d)",
+     "out": "{'a': 1}"
+    }
+   ],
+   "questions": [
+    "dict-10",
+    "dict-17",
+    "dict-b26"
+   ]
+  },
+  {
+   "id": "d-cles",
+   "title": "Clés : uniques et hachables",
+   "text": "Une clé est unique : si elle apparaît deux fois dans un littéral, la dernière valeur l'emporte. Une clé doit être hachable, donc immuable : `str`, `int` et `tuple` conviennent, `list`, `dict` et `set` non (`TypeError`).",
+   "examples": [
+    {
+     "code": "print({\"a\": 1, \"a\": 2})",
+     "out": "{'a': 2}"
+    },
+    {
+     "code": "print({(1, 2): \"x\"}[(1, 2)])",
+     "out": "x"
+    },
+    {
+     "code": "try:\n    {[1]: \"x\"}\nexcept TypeError:\n    print(\"TypeError\")",
+     "out": "TypeError"
+    }
+   ],
+   "questions": [
+    "dict-12",
+    "dict-13",
+    "dict-14"
+   ]
+  },
+  {
+   "id": "d-parcours",
+   "title": "Parcourir un dictionnaire",
+   "text": "Boucler sur `d` donne les clés (comme `d.keys()`). `d.values()` donne les valeurs, `d.items()` les couples (clé, valeur), à dépaqueter avec `for k, v in d.items()`. Il existe aussi des compréhensions : `{k: v for ...}`. `dict(zip(clés, valeurs))` construit un dictionnaire. `sorted(d)` trie les clés ; `max` et `min` portent sur les clés, et `key=d.get` compare les valeurs à la place. Ne jamais ajouter ou supprimer de clés pendant la boucle (`RuntimeError`).",
+   "examples": [
+    {
+     "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d), list(d.values()))",
+     "out": "['a', 'b'] [1, 2]"
+    },
+    {
+     "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d.items()))",
+     "out": "[('a', 1), ('b', 2)]"
+    },
+    {
+     "code": "d = {\"a\": 3, \"b\": 1}\nprint(min(d, key=d.get))",
+     "out": "b"
+    },
+    {
+     "code": "print({n: n + 1 for n in range(3)})",
+     "out": "{0: 1, 1: 2, 2: 3}"
+    },
+    {
+     "code": "print(dict(zip(\"xy\", [1, 2])))",
+     "out": "{'x': 1, 'y': 2}"
+    }
+   ],
+   "questions": [
+    "dict-05",
+    "dict-06",
+    "dict-07",
+    "dict-15",
+    "dict-16",
+    "dict-18",
+    "dict-19",
+    "dict-23",
+    "dict-24",
+    "dict-b27",
+    "dict-b28",
+    "dict-b31"
+   ]
+  }
+ ]
+}

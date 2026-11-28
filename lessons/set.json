@@ -1,0 +1,148 @@
+{
+ "theme": "set",
+ "sections": [
+  {
+   "id": "st-creer",
+   "title": "Ensembles : créer et dédoublonner",
+   "text": "Un ensemble (`set`) est une collection SANS doublon et SANS ordre : pas d'indice (`s[0]` lève `TypeError`). `set(itérable)` dédoublonne. Attention : `{}` est un dictionnaire vide, l'ensemble vide s'écrit `set()`. Les éléments doivent être hachables (pas de liste). `x in s` est très rapide.",
+   "examples": [
+    {
+     "code": "print({1, 1, 2})",
+     "out": "{1, 2}"
+    },
+    {
+     "code": "print(len(set(\"mississippi\")))",
+     "out": "4"
+    },
+    {
+     "code": "print(type({}).__name__, type(set()).__name__)",
+     "out": "dict set"
+    },
+    {
+     "code": "print(sorted(set([3, 1, 3])))",
+     "out": "[1, 3]"
+    }
+   ],
+   "questions": [
+    "set-01",
+    "set-02",
+    "set-07",
+    "set-10",
+    "set-11",
+    "set-13",
+    "set-14",
+    "set-22",
+    "set-b27"
+   ]
+  },
+  {
+   "id": "st-modif",
+   "title": "Ajouter et retirer",
+   "text": "`add(x)` ajoute (sans effet si x est déjà présent). `remove(x)` retire et lève `KeyError` si x est absent ; `discard(x)` retire sans erreur.",
+   "examples": [
+    {
+     "code": "s = {1}\ns.add(2)\ns.add(2)\nprint(s)",
+     "out": "{1, 2}"
+    },
+    {
+     "code": "s = {1, 2}\ns.discard(9)\nprint(s)",
+     "out": "{1, 2}"
+    },
+    {
+     "code": "s = {1}\ntry:\n    s.remove(9)\nexcept KeyError:\n    print(\"absent\")",
+     "out": "absent"
+    }
+   ],
+   "questions": [
+    "set-08",
+    "set-09",
+    "set-b25",
+    "set-b29"
+   ]
+  },
+  {
+   "id": "st-ops",
+   "title": "Opérations entre ensembles",
+   "text": "`|` union, `&` intersection, `-` différence, `^` différence symétrique (dans l'un OU l'autre, pas dans les deux). `<=` teste l'inclusion.",
+   "examples": [
+    {
+     "code": "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b, a & b)",
+     "out": "{1, 2, 3, 4} {3}"
+    },
+    {
+     "code": "a = {1, 2, 3}\nb = {3, 4}\nprint(a - b, a ^ b)",
+     "out": "{1, 2} {1, 2, 4}"
+    },
+    {
+     "code": "print({1} <= {1, 2})",
+     "out": "True"
+    }
+   ],
+   "questions": [
+    "set-03",
+    "set-04",
+    "set-05",
+    "set-06",
+    "set-12",
+    "set-b26",
+    "set-b30"
+   ]
+  },
+  {
+   "id": "st-tuple",
+   "title": "Tuples : immuables, mais en surface",
+   "text": "Un tuple est une séquence IMMUABLE : `t[0] = 9` lève `TypeError`. Avec un seul élément, la virgule est obligatoire : `(5,)` ; `(5)` est simplement l'entier 5. `+` concatène, la comparaison est lexicographique, et un tuple est hachable (clé de dictionnaire, élément d'ensemble). L'immuabilité est superficielle : une liste placée dans un tuple reste modifiable. Une fonction qui « renvoie plusieurs valeurs » renvoie en fait un tuple.",
+   "examples": [
+    {
+     "code": "print(type((5)).__name__, type((5,)).__name__)",
+     "out": "int tuple"
+    },
+    {
+     "code": "print((1, 2) + (3,), (1, 2) < (1, 3))",
+     "out": "(1, 2, 3) True"
+    },
+    {
+     "code": "t = ([1], 2)\nt[0].append(5)\nprint(t)",
+     "out": "([1, 5], 2)"
+    },
+    {
+     "code": "def f():\n    return 1, 2\nprint(f())",
+     "out": "(1, 2)"
+    }
+   ],
+   "questions": [
+    "set-15",
+    "set-16",
+    "set-20",
+    "set-21",
+    "set-23",
+    "set-24",
+    "set-b28"
+   ]
+  },
+  {
+   "id": "st-unpack",
+   "title": "Dépaquetage",
+   "text": "On répartit un tuple (ou une liste) dans des variables : `a, b = 1, 2`. Le nombre de variables doit correspondre (`ValueError` sinon), sauf avec `*` qui absorbe le reste dans une liste. Échanger deux variables : `a, b = b, a`.",
+   "examples": [
+    {
+     "code": "a, b = 1, 2\na, b = b, a\nprint(a, b)",
+     "out": "2 1"
+    },
+    {
+     "code": "first, *rest = [1, 2, 3]\nprint(first, rest)",
+     "out": "1 [2, 3]"
+    },
+    {
+     "code": "try:\n    a, b = (1, 2, 3)\nexcept ValueError:\n    print(\"ValueError\")",
+     "out": "ValueError"
+    }
+   ],
+   "questions": [
+    "set-17",
+    "set-18",
+    "set-19"
+   ]
+  }
+ ]
+}
