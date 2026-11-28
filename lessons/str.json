@@ -1,0 +1,189 @@
+{
+ "theme": "str",
+ "sections": [
+  {
+   "id": "s-index",
+   "title": "Indices et tranches",
+   "text": "Chaque caractère a un indice, à partir de 0. Les indices négatifs comptent depuis la fin (-1 = le dernier). Une tranche s'écrit `[début:fin:pas]` : le début est inclus, la fin est exclue. Un pas de -1 parcourt à l'envers.",
+   "examples": [
+    {
+     "code": "s = \"python\"\nprint(s[0], s[-1])",
+     "out": "p n"
+    },
+    {
+     "code": "s = \"python\"\nprint(s[1:4])",
+     "out": "yth"
+    },
+    {
+     "code": "s = \"python\"\nprint(s[::-1])",
+     "out": "nohtyp"
+    }
+   ],
+   "questions": [
+    "str-03",
+    "str-04",
+    "str-20",
+    "str-b08"
+   ]
+  },
+  {
+   "id": "s-immuable",
+   "title": "Les chaînes sont immuables",
+   "text": "On ne peut pas modifier une chaîne en place : `s[0] = \"x\"` lève `TypeError`. Toutes les méthodes (`upper`, `replace`, `strip`...) renvoient une NOUVELLE chaîne et laissent l'originale intacte. Erreur classique : oublier de ré-affecter le résultat.",
+   "examples": [
+    {
+     "code": "s = \"abc\"\ns.upper()\nprint(s)",
+     "out": "abc"
+    },
+    {
+     "code": "s = \"abc\"\ns = s.upper()\nprint(s)",
+     "out": "ABC"
+    },
+    {
+     "code": "print(\"Hello\".replace(\"l\", \"L\", 1))",
+     "out": "HeLlo"
+    }
+   ],
+   "questions": [
+    "str-13",
+    "str-07"
+   ]
+  },
+  {
+   "id": "s-couper",
+   "title": "Couper, nettoyer, assembler",
+   "text": "`split(sep)` coupe en liste ; sans argument, il absorbe les blancs multiples, avec `\" \"` il crée des chaînes vides. `maxsplit` limite le nombre de coupures. `strip()` retire les blancs aux deux bouts (`lstrip` à gauche, `rstrip` à droite). `join` s'appelle sur le séparateur : `sep.join(liste_de_str)`.",
+   "examples": [
+    {
+     "code": "print(\"a,b,c\".split(\",\"))",
+     "out": "['a', 'b', 'c']"
+    },
+    {
+     "code": "print(\"a b  c\".split())",
+     "out": "['a', 'b', 'c']"
+    },
+    {
+     "code": "print(\"a b  c\".split(\" \"))",
+     "out": "['a', 'b', '', 'c']"
+    },
+    {
+     "code": "print(\"a-b-c\".split(\"-\", 1))",
+     "out": "['a', 'b-c']"
+    },
+    {
+     "code": "print(\"  hi  \".strip())",
+     "out": "hi"
+    },
+    {
+     "code": "print(\",\".join([\"a\", \"b\", \"c\"]))",
+     "out": "a,b,c"
+    }
+   ],
+   "questions": [
+    "str-01",
+    "str-02",
+    "str-08",
+    "str-09",
+    "str-17",
+    "str-b02",
+    "str-b03",
+    "str-b07"
+   ]
+  },
+  {
+   "id": "s-chercher",
+   "title": "Chercher dans une chaîne",
+   "text": "`find` renvoie l'indice, ou -1 si absent ; `index` fait pareil mais lève `ValueError`. `startswith` / `endswith` testent le début / la fin (un tuple de choix est accepté). `count` ne compte pas les occurrences qui se chevauchent. Pour un simple test de présence, utiliser `in`.",
+   "examples": [
+    {
+     "code": "print(\"Python\".find(\"z\"))",
+     "out": "-1"
+    },
+    {
+     "code": "print(\"Python\".startswith((\"Py\", \"Ja\")))",
+     "out": "True"
+    },
+    {
+     "code": "print(\"banana\".count(\"ana\"))",
+     "out": "1"
+    },
+    {
+     "code": "print(\"yth\" in \"python\")",
+     "out": "True"
+    }
+   ],
+   "questions": [
+    "str-10",
+    "str-11",
+    "str-12",
+    "str-21",
+    "str-b06"
+   ]
+  },
+  {
+   "id": "s-casse",
+   "title": "Casse et comparaison",
+   "text": "`upper()` / `lower()` changent toute la casse, `title()` met une majuscule à chaque mot, `capitalize()` seulement à la première lettre. Les chaînes se comparent lettre à lettre selon le code des caractères : toutes les majuscules passent avant les minuscules.",
+   "examples": [
+    {
+     "code": "print(\"Hello\".upper(), \"hello world\".title(), \"hello world\".capitalize())",
+     "out": "HELLO Hello World Hello world"
+    },
+    {
+     "code": "print(\"abc\" < \"abd\", \"B\" < \"a\")",
+     "out": "True True"
+    }
+   ],
+   "questions": [
+    "str-16",
+    "str-18",
+    "str-b01"
+   ]
+  },
+  {
+   "id": "s-fstring",
+   "title": "Formater avec les f-strings",
+   "text": "Le préfixe `f` devant une chaîne permet d'insérer des expressions entre accolades. Après `:`, on précise le format : `.2f` = 2 décimales, `05d` = entier sur 5 caractères complété de zéros.",
+   "examples": [
+    {
+     "code": "name = \"Ada\"\nprint(f\"Salut {name}\")",
+     "out": "Salut Ada"
+    },
+    {
+     "code": "x = 3.14159\nprint(f\"{x:.2f}\")",
+     "out": "3.14"
+    },
+    {
+     "code": "print(f\"{42:05d}\")",
+     "out": "00042"
+    }
+   ],
+   "questions": [
+    "str-14",
+    "str-15",
+    "str-b05"
+   ]
+  },
+  {
+   "id": "s-operateurs",
+   "title": "Les opérateurs + et * sur les chaînes",
+   "text": "`+` concatène deux chaînes (rien n'est calculé : `\"5\" + \"5\"` donne `\"55\"`). `*` répète une chaîne un nombre entier de fois. Mélanger str et int avec `+` lève `TypeError` : convertir avec `str()` ou utiliser une f-string.",
+   "examples": [
+    {
+     "code": "print(\"5\" + \"5\", \"ab\" * 3)",
+     "out": "55 ababab"
+    },
+    {
+     "code": "print(\"a\" + str(1))",
+     "out": "a1"
+    }
+   ],
+   "questions": [
+    "str-05",
+    "str-06",
+    "str-19",
+    "str-b04"
+   ]
+  }
+ ]
+}

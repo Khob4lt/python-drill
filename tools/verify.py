@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Vérifie chaque question en exécutant réellement le code.
+
+- type "output" : le code est exécuté ; ce qu'il affiche (ou le nom de
+  l'exception levée) doit être exactement la bonne réponse, et aucune autre.
+- type "blank"  : on remplace ___ par chaque choix ; seul le bon choix doit
+  produire "result", tous les autres doivent produire autre chose.
+
+Usage : python3 tools/verify.py
+"""
+import contextlib
+import io
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "questions"
+
+
+def run(code: str) -> str:
+    """Exécute le code et renvoie la sortie, ou le nom de l'exception."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            exec(compile(code, "<question>", "exec"), {})
+    except BaseException as e:  # SyntaxError, TypeError, etc.
+        return type(e).__name__
+    out = buf.getvalue()
+    return out[:-1] if out.endswith("\n") else out
+
+
+def check(q: dict) -> list[str]:
+    errors = []
+    choices = q["choices"]
+    if len(set(choices)) != len(choices):
+        errors.append("choix en double")
+    if not 0 <= q["answer"] < len(choices):
+        return errors + ["answer hors limites"]
+    if not q.get("why"):
+        errors.append("explication manquante")
+
+    if q["type"] == "output":
+        got = run(q["code"])
+        if got != choices[q["answer"]]:
+            errors.append(f"le code donne {got!r}, la réponse annoncée est {choices[q['answer']]!r}")
+        for i, c in enumerate(choices):
+            if i != q["answer"] and c == got:
+                errors.append(f"le distracteur {c!r} est aussi correct")
+    elif q["type"] == "blank":
+        if "___" not in q["code"]:
+            return errors + ["pas de ___ dans le code"]
+        for i, c in enumerate(choices):
+            got = run(q["code"].replace("___", c))
+            if i == q["answer"] and got != q["result"]:
+                errors.append(f"avec {c!r} le code donne {got!r}, attendu {q['result']!r}")
+            if i != q["answer"] and got == q["result"]:
+                errors.append(f"le distracteur {c!r} donne aussi le bon résultat")
+    else:
+        errors.append(f"type inconnu : {q['type']}")
+    return errors
+
+
+def check_lessons(theme_file: str, qids: set[str]) -> int:
+    """Vérifie les exemples du cours (code exécuté, sortie exacte) et la couverture des questions."""
+    path = ROOT.parent / "lessons" / theme_file
+    if not path.exists():
+        print(f"[{theme_file}] pas de cours")
+        return 1
+    bad = 0
+    covered = []
+    for sec in json.loads(path.read_text())["sections"]:
+        for e in sec["examples"]:
+            got = run(e["code"])
+            if got != e["out"]:
+                print(f"[{sec['id']}] l'exemple {e['code']!r} donne {got!r}, annoncé {e['out']!r}")
+                bad += 1
+        for qid in sec["questions"]:
+            if qid not in qids:
+                print(f"[{sec['id']}] question inconnue : {qid}")
+                bad += 1
+        covered += sec["questions"]
+    for qid in qids - set(covered):
+        print(f"[{theme_file}] question sans section de cours : {qid}")
+        bad += 1
+    for qid in {q for q in covered if covered.count(q) > 1}:
+        print(f"[{theme_file}] question rattachée à plusieurs sections : {qid}")
+        bad += 1
+    return bad
+
+
+def main() -> int:
+    bad = total = 0
+    ids = set()
+    for name in json.loads((ROOT / "index.json").read_text()):
+        data = json.loads((ROOT / name).read_text())
+        bad += check_lessons(name, {q["id"] for q in data["questions"]})
+        for q in data["questions"]:
+            total += 1
+            if q["id"] in ids:
+                print(f"[{q['id']}] id en double")
+                bad += 1
+            ids.add(q["id"])
+            for err in check(q):
+                print(f"[{q['id']}] {err}")
+                bad += 1
+    print(f"{total} questions vérifiées, {bad} problème(s)")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
