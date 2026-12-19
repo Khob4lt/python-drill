@@ -4,25 +4,41 @@
   {
    "id": "lp-range",
    "title": "range",
-   "text": "`range(fin)`, `range(début, fin)`, `range(début, fin, pas)` : la fin est EXCLUE, comme dans une tranche. Un pas négatif compte à rebours. `range` est paresseux : `list(range(...))` pour l'afficher.",
+   "goal": "Répéter une action un nombre précis de fois, ou générer une suite de nombres régulière (0 à 9, de 2 en 2, compte à rebours).",
+   "how": [
+    "`range(fin)` produit 0, 1, ..., fin - 1. Donc `range(4)` fait exactement 4 tours.",
+    "`range(début, fin)` commence à début. `range(début, fin, pas)` avance de pas à chaque fois.",
+    "Comme pour les tranches, la fin est TOUJOURS EXCLUE. Le nombre de valeurs de `range(a, b)` est `b - a`.",
+    "Avec un pas négatif, on compte à rebours : il faut alors début > fin.",
+    "`range` est paresseux : il ne crée pas de liste, il calcule chaque nombre au moment où la boucle le demande. Pour voir son contenu, `list(range(...))`."
+   ],
    "examples": [
     {
      "code": "print(list(range(4)))",
-     "out": "[0, 1, 2, 3]"
+     "out": "[0, 1, 2, 3]",
+     "note": "4 valeurs, de 0 à 3."
     },
     {
      "code": "print(list(range(2, 9, 3)))",
-     "out": "[2, 5, 8]"
+     "out": "[2, 5, 8]",
+     "note": "De 2, en ajoutant 3, tant qu'on reste sous 9."
     },
     {
      "code": "print(list(range(4, 0, -1)))",
-     "out": "[4, 3, 2, 1]"
+     "out": "[4, 3, 2, 1]",
+     "note": "Pas -1 : de 4 jusqu'à 1 (0 est exclu)."
     },
     {
      "code": "print(sum(range(1, 5)))",
-     "out": "10"
+     "out": "10",
+     "note": "1 + 2 + 3 + 4 = 10 : le 5 n'est pas inclus."
     }
    ],
+   "pitfalls": [
+    "`range(5, 1)` est vide : avec le pas par défaut (+1), on ne peut pas aller de 5 à 1.",
+    "`range` n'accepte que des entiers : `range(2.5)` lève `TypeError`."
+   ],
+   "remember": "range(début, fin, pas) : fin exclue ; range(n) fait n tours de 0 à n-1.",
    "questions": [
     "loop-01",
     "loop-02",
@@ -33,21 +49,35 @@
   {
    "id": "lp-flux",
    "title": "break, continue et else",
-   "text": "`break` sort de la boucle, `continue` passe directement à l'itération suivante. Le bloc `else` d'une boucle ne s'exécute que si elle se termine SANS `break`.",
+   "goal": "Interrompre une boucle dès qu'on a trouvé ce qu'on cherche, ignorer certains cas, ou réagir quand la recherche a échoué.",
+   "how": [
+    "`break` arrête immédiatement la boucle la plus proche ; l'exécution reprend après la boucle.",
+    "`continue` abandonne le tour en cours et passe directement au tour suivant ; le reste du corps de boucle est sauté.",
+    "Un bloc `else` placé après un `for` ou un `while` s'exécute quand la boucle se termine NORMALEMENT (itérable épuisé ou condition fausse), et PAS si elle a été interrompue par `break`.",
+    "Usage typique du `else` : une recherche. On `break` quand on trouve ; le `else` traite le cas « pas trouvé », sans variable drapeau."
+   ],
    "examples": [
     {
      "code": "for i in range(5):\n    if i == 3:\n        break\nprint(i)",
-     "out": "3"
+     "out": "3",
+     "note": "La boucle s'arrête quand i vaut 3 ; i garde cette valeur après la boucle."
     },
     {
      "code": "s = 0\nfor i in range(4):\n    if i == 1:\n        continue\n    s += i\nprint(s)",
-     "out": "5"
+     "out": "5",
+     "note": "i = 1 est sauté : s = 0 + 2 + 3 = 5."
     },
     {
      "code": "for i in range(2):\n    pass\nelse:\n    print(\"sans break\")",
-     "out": "sans break"
+     "out": "sans break",
+     "note": "La boucle se termine sans break : le else s'exécute."
     }
    ],
+   "pitfalls": [
+    "Dans des boucles imbriquées, `break` ne sort que de la boucle INTÉRIEURE.",
+    "Lire le `else` d'une boucle comme « si la boucle n'a rien fait » : c'est « si aucun break n'a eu lieu »."
+   ],
+   "remember": "break sort ; continue saute au tour suivant ; else de boucle = s'il n'y a pas eu de break.",
    "questions": [
     "loop-06",
     "loop-07",
@@ -59,21 +89,36 @@
   {
    "id": "lp-while",
    "title": "while, variable de boucle, boucles imbriquées",
-   "text": "`while condition:` répète tant que la condition est vraie : il faut prévoir ce qui la rend fausse, sinon la boucle est infinie. La variable d'une boucle `for` existe encore après la boucle, avec sa dernière valeur. Dans deux boucles imbriquées, la boucle intérieure recommence à chaque tour de l'extérieure.",
+   "goal": "Répéter tant qu'une situation dure, quand on ne connaît pas le nombre de tours à l'avance (saisie valide, jeu en cours, convergence).",
+   "how": [
+    "`while condition:` teste la condition AVANT chaque tour. Si elle est vraie, le corps s'exécute, puis on revient au test. Dès qu'elle est fausse, on sort.",
+    "Le corps doit faire évoluer quelque chose qui finira par rendre la condition fausse ; sinon la boucle est infinie.",
+    "La condition n'est vérifiée qu'au début de chaque tour : la variable peut dépasser la limite pendant le dernier tour.",
+    "Après une boucle `for`, la variable de boucle existe toujours et garde sa DERNIÈRE valeur. Python n'a pas de portée de bloc.",
+    "Avec deux boucles imbriquées, la boucle intérieure est exécutée EN ENTIER à chaque tour de l'extérieure : 2 tours × 3 tours = 6 passages."
+   ],
    "examples": [
     {
      "code": "n = 10\nwhile n > 3:\n    n -= 4\nprint(n)",
-     "out": "2"
+     "out": "2",
+     "note": "10 → 6 → 2 ; 2 > 3 est faux, on sort. n a dépassé 3 pendant le dernier tour."
     },
     {
      "code": "for i in range(4):\n    pass\nprint(i)",
-     "out": "3"
+     "out": "3",
+     "note": "Dernière valeur produite par range(4) : 3."
     },
     {
      "code": "for i in range(2):\n    for j in range(3):\n        pass\nprint(i, j)",
-     "out": "1 2"
+     "out": "1 2",
+     "note": "À la fin, i et j gardent leurs dernières valeurs : 1 et 2."
     }
    ],
+   "pitfalls": [
+    "Oublier de mettre à jour la variable testée : boucle infinie.",
+    "Croire que `for i in range(4)` laisse i à 4 : il s'arrête à 3."
+   ],
+   "remember": "while teste avant chaque tour ; prévoir ce qui rend la condition fausse ; la variable de for survit à la boucle.",
    "questions": [
     "loop-04",
     "loop-05",
@@ -84,29 +129,48 @@
   {
    "id": "lp-verite",
    "title": "Vérité, and / or, comparaisons",
-   "text": "Sont faux : `0`, `0.0`, `\"\"`, `[]`, `{}`, `set()`, `None`, `False`. Tout le reste est vrai, y compris `\"0\"` et `[0]`. `a or b` renvoie le premier opérande vrai, `a and b` le premier faux (sinon le dernier) : ce sont des valeurs, pas forcément des booléens. Les comparaisons s'enchaînent : `1 < x < 3`. `is` teste l'identité (à réserver à `None`). `any` : au moins un élément vrai ; `all` : tous vrais.",
+   "goal": "Écrire des conditions courtes et justes : tester si une liste est vide, donner une valeur par défaut, vérifier un encadrement.",
+   "how": [
+    "Toute valeur peut servir de condition. Sont FAUSSES : `False`, `None`, `0`, `0.0`, la chaîne vide `\"\"`, et les conteneurs vides `[]`, `()`, `{}`, `set()`. TOUT le reste est vrai, y compris `\"0\"`, `\" \"` et `[0]` (non vides).",
+    "D'où l'écriture idiomatique `if liste:` pour « si la liste n'est pas vide ».",
+    "`and` et `or` ne renvoient pas forcément `True`/`False`, mais l'un des deux opérandes. `a or b` renvoie a si a est vrai, sinon b. `a and b` renvoie a si a est faux, sinon b. Ils s'arrêtent dès que le résultat est connu (court-circuit).",
+    "Application : `nom = saisie or \"anonyme\"` donne une valeur par défaut si la saisie est vide.",
+    "Les comparaisons s'enchaînent : `1 < x < 3` signifie `1 < x and x < 3`.",
+    "`==` compare les valeurs, `is` teste s'il s'agit du même objet. On réserve `is` à `None` : `if x is None:`.",
+    "`any(it)` est vrai si AU MOINS un élément est vrai ; `all(it)` si TOUS le sont (et `all([])` vaut True)."
+   ],
    "examples": [
     {
      "code": "print(bool([]), bool(\"0\"))",
-     "out": "False True"
+     "out": "False True",
+     "note": "Liste vide : faux. \"0\" n'est pas vide : vrai."
     },
     {
      "code": "print(0 or \"x\", \"a\" and \"b\")",
-     "out": "x b"
+     "out": "x b",
+     "note": "0 est faux, donc or renvoie \"x\" ; \"a\" est vrai, donc and renvoie le second, \"b\"."
     },
     {
      "code": "x = 2\nprint(1 < x < 3, 3 < x < 1)",
-     "out": "True False"
+     "out": "True False",
+     "note": "Comparaisons chaînées : 1 < 2 < 3 vrai ; 3 < 2 faux."
     },
     {
      "code": "print(any([0, 2]), all([1, 0]))",
-     "out": "True False"
+     "out": "True False",
+     "note": "any : 2 est vrai ; all : 0 est faux."
     },
     {
      "code": "print(None is None, None == False)",
-     "out": "True False"
+     "out": "True False",
+     "note": "None n'est égal qu'à lui-même : None == False est faux."
     }
    ],
+   "pitfalls": [
+    "`if x == True:` ou `if x == []:` : écrire simplement `if x:` / `if not x:`.",
+    "`x == 1 or 2` est toujours vrai (le 2 seul est vrai) ; écrire `x == 1 or x == 2` ou `x in (1, 2)`."
+   ],
+   "remember": "Vide ou zéro = faux ; or/and renvoient un opérande ; is seulement pour None.",
    "questions": [
     "loop-10",
     "loop-11",
@@ -120,17 +184,30 @@
   {
    "id": "lp-cond",
    "title": "if / elif / else",
-   "text": "Dans une chaîne `if / elif / else`, seule la première branche dont la condition est vraie s'exécute. Forme courte : `valeur_si_vrai if condition else valeur_si_faux`.",
+   "goal": "Faire réagir le programme différemment selon la situation : tranches d'âge, mentions, tarifs.",
+   "how": [
+    "Python teste les conditions DANS L'ORDRE : d'abord le `if`, puis chaque `elif`. Dès qu'une condition est vraie, son bloc s'exécute et toutes les branches suivantes sont IGNORÉES, même si leur condition est vraie aussi.",
+    "Le `else` final (facultatif) s'exécute seulement si aucune condition n'était vraie.",
+    "Conséquence : l'ordre compte. Placer les conditions les plus restrictives en premier (`> 16` avant `> 10`).",
+    "Expression conditionnelle (forme courte) : `a if condition else b` renvoie une valeur ; pratique dans une affectation ou un print."
+   ],
    "examples": [
     {
      "code": "x = 3\nif x > 5:\n    print(\"a\")\nelif x > 2:\n    print(\"b\")\nelse:\n    print(\"c\")",
-     "out": "b"
+     "out": "b",
+     "note": "x > 5 est faux, x > 2 est vrai : seul \"b\" s'affiche."
     },
     {
      "code": "x = 3\nprint(\"grand\" if x > 5 else \"petit\")",
-     "out": "petit"
+     "out": "petit",
+     "note": "La condition est fausse : la valeur après else est choisie."
     }
    ],
+   "pitfalls": [
+    "Une suite de `if` séparés n'est pas une chaîne `elif` : chaque `if` est testé indépendamment, plusieurs blocs peuvent s'exécuter.",
+    "Dans la forme courte, le `else` est obligatoire."
+   ],
+   "remember": "if/elif/else : la première condition vraie gagne, les suivantes sont ignorées.",
    "questions": [
     "loop-13",
     "loop-16",
@@ -140,21 +217,35 @@
   {
    "id": "lp-agreger",
    "title": "Compter et agréger",
-   "text": "Une expression génératrice (une compréhension sans crochets) peut alimenter directement `sum`, `max`, `any`... sans créer de liste. `sum(1 for ... if ...)` compte les éléments qui vérifient une condition.",
+   "goal": "Calculer un total, un maximum ou un nombre d'éléments vérifiant une condition, en une ligne et sans liste intermédiaire.",
+   "how": [
+    "Une expression génératrice s'écrit comme une compréhension de liste, mais sans crochets : `(x * x for x in range(4))`.",
+    "Elle ne construit pas de liste : elle produit les valeurs une par une, à la demande. C'est économe en mémoire.",
+    "Passée directement à une fonction (`sum`, `max`, `min`, `any`, `all`), les parenthèses de l'appel suffisent : `sum(x * x for x in range(4))`.",
+    "Pour COMPTER les éléments qui vérifient une condition : on produit un 1 pour chacun, puis on additionne : `sum(1 for x in it if condition)`."
+   ],
    "examples": [
     {
      "code": "print(sum(i * i for i in range(4)))",
-     "out": "14"
+     "out": "14",
+     "note": "0 + 1 + 4 + 9 = 14."
     },
     {
      "code": "print(sum(1 for c in \"hello\" if c == \"l\"))",
-     "out": "2"
+     "out": "2",
+     "note": "Un 1 pour chaque \"l\" : 2."
     },
     {
      "code": "print(max(len(w) for w in [\"a\", \"abc\", \"ab\"]))",
-     "out": "3"
+     "out": "3",
+     "note": "Longueurs 1, 3, 2 : le maximum est 3."
     }
    ],
+   "pitfalls": [
+    "Un générateur s'épuise : on ne peut le parcourir qu'une fois.",
+    "`max` sur un générateur vide lève `ValueError` (prévoir `default=`)."
+   ],
+   "remember": "fonction(expression for x in source if filtre) ; sum(1 for ... if ...) compte.",
    "questions": [
     "loop-17",
     "loop-21",
@@ -164,21 +255,35 @@
   {
    "id": "lp-pieges",
    "title": "Modifier une liste pendant qu'on la parcourt",
-   "text": "Supprimer des éléments d'une liste pendant qu'on la parcourt décale les indices : la boucle saute des éléments. Deux remèdes : parcourir une copie (`for n in x[:]`) ou construire une nouvelle liste avec une compréhension.",
+   "goal": "Retirer des éléments d'une liste en la parcourant sans en oublier, un bug silencieux très fréquent.",
+   "how": [
+    "Une boucle `for` sur une liste avance avec un compteur interne : indice 0, puis 1, puis 2...",
+    "Si on supprime l'élément courant, tous les suivants reculent d'une case. Au tour suivant, le compteur avance quand même : l'élément qui vient de reculer à la position courante n'est jamais examiné.",
+    "Remède 1 : parcourir une COPIE (`for n in x[:]`) et supprimer dans l'original. La copie ne bouge pas, donc rien n'est sauté.",
+    "Remède 2 (préféré) : ne pas supprimer, mais construire une nouvelle liste avec ce qu'on garde : `[n for n in x if n != 0]`."
+   ],
    "examples": [
     {
      "code": "x = [0, 0, 1]\nfor n in x:\n    if n == 0:\n        x.remove(n)\nprint(x)",
-     "out": "[0, 1]"
+     "out": "[0, 1]",
+     "note": "Tour 1 : le 0 d'indice 0 est retiré, le second 0 recule à l'indice 0. Tour 2 : indice 1, c'est le 1. Le second 0 a été sauté."
     },
     {
      "code": "x = [0, 0, 1]\nfor n in x[:]:\n    if n == 0:\n        x.remove(n)\nprint(x)",
-     "out": "[1]"
+     "out": "[1]",
+     "note": "On parcourt une copie : chaque élément est examiné, les deux 0 sont retirés."
     },
     {
      "code": "x = [0, 0, 1]\nprint([n for n in x if n != 0])",
-     "out": "[1]"
+     "out": "[1]",
+     "note": "Nouvelle liste ne gardant que les éléments non nuls."
     }
    ],
+   "pitfalls": [
+    "Aucune erreur n'est levée : le résultat est simplement faux.",
+    "Même problème avec un dictionnaire, mais là Python lève `RuntimeError`."
+   ],
+   "remember": "Ne jamais supprimer dans la liste qu'on parcourt : parcourir une copie ou filtrer dans une nouvelle liste.",
    "questions": [
     "loop-19"
    ]

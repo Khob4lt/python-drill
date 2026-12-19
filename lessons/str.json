@@ -4,21 +4,35 @@
   {
    "id": "s-index",
    "title": "Indices et tranches",
-   "text": "Chaque caractère a un indice, à partir de 0. Les indices négatifs comptent depuis la fin (-1 = le dernier). Une tranche s'écrit `[début:fin:pas]` : le début est inclus, la fin est exclue. Un pas de -1 parcourt à l'envers.",
+   "goal": "Accéder à un caractère précis ou extraire un morceau d'une chaîne : la première lettre d'un nom, les 4 derniers chiffres d'un numéro, une extension de fichier.",
+   "how": [
+    "Une chaîne est une séquence : chaque caractère occupe une position numérotée, appelée indice. Le premier caractère a l'indice 0, pas 1. Pour `\"python\"` : p=0, y=1, t=2, h=3, o=4, n=5.",
+    "Les indices négatifs partent de la fin : -1 est le dernier caractère, -2 l'avant-dernier. C'est un raccourci pour `s[len(s) - 1]`.",
+    "Une tranche `s[début:fin:pas]` extrait une sous-chaîne. Le début est INCLUS, la fin est EXCLUE. Pense à des « coups de ciseaux » placés AVANT chaque indice : `s[1:4]` coupe avant l'indice 1 et avant l'indice 4, il reste les indices 1, 2, 3.",
+    "Chaque partie est facultative : début omis = depuis le début, fin omise = jusqu'au bout, pas omis = 1. Avec un pas de -1, la lecture se fait à l'envers."
+   ],
    "examples": [
     {
      "code": "s = \"python\"\nprint(s[0], s[-1])",
-     "out": "p n"
+     "out": "p n",
+     "note": "s[0] est le premier caractère, s[-1] le dernier."
     },
     {
      "code": "s = \"python\"\nprint(s[1:4])",
-     "out": "yth"
+     "out": "yth",
+     "note": "Indices 1, 2 et 3 : la fin (4) est exclue. Longueur obtenue = fin - début = 3."
     },
     {
      "code": "s = \"python\"\nprint(s[::-1])",
-     "out": "nohtyp"
+     "out": "nohtyp",
+     "note": "Début et fin omis, pas -1 : toute la chaîne lue à l'envers. Idiome classique pour inverser."
     }
    ],
+   "pitfalls": [
+    "Un indice seul hors limites lève `IndexError` (`\"abc\"[5]`), mais une tranche hors limites ne plante jamais : `\"abc\"[1:99]` donne `\"bc\"`.",
+    "Oublier que la fin est exclue : `s[0:3]` donne 3 caractères, pas 4."
+   ],
+   "remember": "Indice à partir de 0 ; -1 = dernier ; tranche [début inclus : fin exclue : pas].",
    "questions": [
     "str-03",
     "str-04",
@@ -29,21 +43,35 @@
   {
    "id": "s-immuable",
    "title": "Les chaînes sont immuables",
-   "text": "On ne peut pas modifier une chaîne en place : `s[0] = \"x\"` lève `TypeError`. Toutes les méthodes (`upper`, `replace`, `strip`...) renvoient une NOUVELLE chaîne et laissent l'originale intacte. Erreur classique : oublier de ré-affecter le résultat.",
+   "goal": "Comprendre pourquoi `s.upper()` « ne fait rien » si on n'enregistre pas le résultat : c'est l'erreur de débutant la plus fréquente avec les chaînes.",
+   "how": [
+    "Une chaîne est IMMUABLE : une fois créée, son contenu ne peut plus changer. `s[0] = \"x\"` est interdit et lève `TypeError`.",
+    "Conséquence : aucune méthode de chaîne ne modifie la chaîne d'origine. `upper`, `lower`, `replace`, `strip`... fabriquent une NOUVELLE chaîne et la renvoient.",
+    "Pour « modifier » une variable, on remplace donc l'ancienne chaîne par la nouvelle : `s = s.upper()`. Le nom `s` désigne alors un autre objet.",
+    "Pourquoi ce choix ? Une chaîne immuable peut être partagée sans risque et servir de clé de dictionnaire (voir le thème dict)."
+   ],
    "examples": [
     {
      "code": "s = \"abc\"\ns.upper()\nprint(s)",
-     "out": "abc"
+     "out": "abc",
+     "note": "La majuscule a bien été calculée... puis jetée, car personne ne l'a récupérée. s n'a pas bougé."
     },
     {
      "code": "s = \"abc\"\ns = s.upper()\nprint(s)",
-     "out": "ABC"
+     "out": "ABC",
+     "note": "On ré-affecte le résultat : s désigne maintenant la nouvelle chaîne \"ABC\"."
     },
     {
      "code": "print(\"Hello\".replace(\"l\", \"L\", 1))",
-     "out": "HeLlo"
+     "out": "HeLlo",
+     "note": "Le 3e argument de replace limite le nombre de remplacements : seul le premier \"l\" change."
     }
    ],
+   "pitfalls": [
+    "Écrire `s.strip()` seul sur une ligne : le résultat est perdu.",
+    "Comparer avec les listes : `liste.sort()` modifie la liste, alors qu'aucune méthode de str ne modifie la chaîne."
+   ],
+   "remember": "Une méthode de chaîne renvoie TOUJOURS une nouvelle chaîne : `s = s.methode(...)`.",
    "questions": [
     "str-13",
     "str-07"
@@ -52,33 +80,52 @@
   {
    "id": "s-couper",
    "title": "Couper, nettoyer, assembler",
-   "text": "`split(sep)` coupe en liste ; sans argument, il absorbe les blancs multiples, avec `\" \"` il crée des chaînes vides. `maxsplit` limite le nombre de coupures. `strip()` retire les blancs aux deux bouts (`lstrip` à gauche, `rstrip` à droite). `join` s'appelle sur le séparateur : `sep.join(liste_de_str)`.",
+   "goal": "Transformer du texte brut en données exploitables (lire une ligne CSV, découper une phrase en mots, nettoyer une saisie) puis reconstruire du texte.",
+   "how": [
+    "`split(sep)` coupe la chaîne à chaque occurrence de `sep` et renvoie une LISTE de morceaux. Le séparateur disparaît du résultat.",
+    "Sans argument, `split()` coupe sur n'importe quel blanc (espace, tabulation, retour à la ligne) et traite plusieurs blancs consécutifs comme un seul. Avec `\" \"` explicite, chaque espace compte : deux espaces de suite produisent une chaîne vide entre eux.",
+    "`split(sep, maxsplit)` s'arrête après `maxsplit` coupures ; le reste est laissé intact dans le dernier morceau.",
+    "`strip()` retire les blancs aux deux extrémités (jamais au milieu). `lstrip()` à gauche seulement, `rstrip()` à droite seulement.",
+    "`join` fait l'inverse de `split` : il colle les éléments d'une liste de chaînes. Il s'appelle sur le SÉPARATEUR : `\",\".join(liste)`. Le séparateur est placé ENTRE les éléments, pas après le dernier."
+   ],
    "examples": [
     {
      "code": "print(\"a,b,c\".split(\",\"))",
-     "out": "['a', 'b', 'c']"
+     "out": "['a', 'b', 'c']",
+     "note": "Chaque virgule est un point de coupe ; elles disparaissent du résultat."
     },
     {
      "code": "print(\"a b  c\".split())",
-     "out": "['a', 'b', 'c']"
+     "out": "['a', 'b', 'c']",
+     "note": "Sans argument, les deux espaces consécutifs comptent pour un seul séparateur."
     },
     {
      "code": "print(\"a b  c\".split(\" \"))",
-     "out": "['a', 'b', '', 'c']"
+     "out": "['a', 'b', '', 'c']",
+     "note": "Avec \" \" explicite, entre les deux espaces il y a... une chaîne vide."
     },
     {
      "code": "print(\"a-b-c\".split(\"-\", 1))",
-     "out": "['a', 'b-c']"
+     "out": "['a', 'b-c']",
+     "note": "maxsplit=1 : une seule coupure, le reste \"b-c\" est conservé tel quel."
     },
     {
      "code": "print(\"  hi  \".strip())",
-     "out": "hi"
+     "out": "hi",
+     "note": "Les blancs du début et de la fin disparaissent."
     },
     {
      "code": "print(\",\".join([\"a\", \"b\", \"c\"]))",
-     "out": "a,b,c"
+     "out": "a,b,c",
+     "note": "join place \",\" entre les éléments : 3 éléments, 2 séparateurs."
     }
    ],
+   "pitfalls": [
+    "`liste.join(\",\")` n'existe pas : c'est `\",\".join(liste)`.",
+    "`join` n'accepte que des chaînes : `\",\".join([1, 2])` lève `TypeError` (convertir avec `map(str, ...)`).",
+    "`split` renvoie toujours une liste, même s'il n'y a rien à couper : `\"abc\".split(\",\")` donne `['abc']`."
+   ],
+   "remember": "split : str → liste ; join : liste → str, appelé sur le séparateur ; strip nettoie les bords.",
    "questions": [
     "str-01",
     "str-02",
@@ -93,25 +140,41 @@
   {
    "id": "s-chercher",
    "title": "Chercher dans une chaîne",
-   "text": "`find` renvoie l'indice, ou -1 si absent ; `index` fait pareil mais lève `ValueError`. `startswith` / `endswith` testent le début / la fin (un tuple de choix est accepté). `count` ne compte pas les occurrences qui se chevauchent. Pour un simple test de présence, utiliser `in`.",
+   "goal": "Savoir si un texte contient un motif, où il se trouve, combien de fois il apparaît, ou par quoi il commence.",
+   "how": [
+    "Pour une simple question oui/non, l'opérateur `in` suffit : `\"yth\" in \"python\"` vaut `True`. C'est la forme la plus lisible.",
+    "Pour connaître la POSITION : `find(motif)` renvoie l'indice de la première occurrence, ou -1 si le motif est absent. `index(motif)` fait la même chose mais lève `ValueError` en cas d'absence.",
+    "Lequel choisir ? `find` si l'absence est normale et qu'on la teste ensuite ; `index` si l'absence est une erreur qui doit arrêter le programme.",
+    "`startswith` et `endswith` testent le début ou la fin. Ils acceptent un tuple de possibilités : vrai si l'une d'elles correspond.",
+    "`count(motif)` compte les occurrences en avançant APRÈS chaque occurrence trouvée : les occurrences qui se chevauchent ne sont pas comptées."
+   ],
    "examples": [
     {
      "code": "print(\"Python\".find(\"z\"))",
-     "out": "-1"
+     "out": "-1",
+     "note": "Motif absent : find renvoie -1 au lieu de lever une erreur."
     },
     {
      "code": "print(\"Python\".startswith((\"Py\", \"Ja\")))",
-     "out": "True"
+     "out": "True",
+     "note": "Le tuple propose deux débuts possibles ; \"Py\" correspond."
     },
     {
      "code": "print(\"banana\".count(\"ana\"))",
-     "out": "1"
+     "out": "1",
+     "note": "\"ana\" est à l'indice 1, la recherche reprend à l'indice 4 (\"na\") : le second \"ana\" (indice 3) chevauchait le premier, il n'est pas compté."
     },
     {
      "code": "print(\"yth\" in \"python\")",
-     "out": "True"
+     "out": "True",
+     "note": "Test de présence direct, sans indice."
     }
    ],
+   "pitfalls": [
+    "Tester `if s.find(x):` est faux : si le motif est à l'indice 0, `find` renvoie 0, qui est « faux ». Utiliser `in` ou `!= -1`.",
+    "-1 renvoyé par `find` est aussi un indice valide (le dernier caractère) : `s[s.find(x)]` ne plante pas si x est absent, il renvoie silencieusement le dernier caractère."
+   ],
+   "remember": "in pour savoir si ; find (-1) ou index (ValueError) pour savoir où ; count ignore les chevauchements.",
    "questions": [
     "str-10",
     "str-11",
@@ -123,17 +186,30 @@
   {
    "id": "s-casse",
    "title": "Casse et comparaison",
-   "text": "`upper()` / `lower()` changent toute la casse, `title()` met une majuscule à chaque mot, `capitalize()` seulement à la première lettre. Les chaînes se comparent lettre à lettre selon le code des caractères : toutes les majuscules passent avant les minuscules.",
+   "goal": "Normaliser du texte (comparer sans tenir compte des majuscules, mettre en forme un titre) et comprendre comment Python compare et trie les chaînes.",
+   "how": [
+    "`upper()` met tout en majuscules, `lower()` tout en minuscules. Pour comparer deux saisies sans se soucier de la casse : `a.lower() == b.lower()`.",
+    "`title()` met une majuscule au début de CHAQUE mot ; `capitalize()` seulement à la première lettre de la chaîne (et passe le reste en minuscules).",
+    "Comparer deux chaînes avec `<` ou `>` se fait caractère par caractère, de gauche à droite, comme dans un dictionnaire. Dès que deux caractères diffèrent, c'est leur code numérique (Unicode) qui décide.",
+    "Dans ce codage, toutes les majuscules (A=65 ... Z=90) passent AVANT toutes les minuscules (a=97 ... z=122). D'où `\"B\" < \"a\"` vrai, et des tris où les mots en majuscule arrivent en tête."
+   ],
    "examples": [
     {
      "code": "print(\"Hello\".upper(), \"hello world\".title(), \"hello world\".capitalize())",
-     "out": "HELLO Hello World Hello world"
+     "out": "HELLO Hello World Hello world",
+     "note": "Trois variantes de casse sur le même type de texte."
     },
     {
      "code": "print(\"abc\" < \"abd\", \"B\" < \"a\")",
-     "out": "True True"
+     "out": "True True",
+     "note": "\"abc\" et \"abd\" diffèrent au 3e caractère : c < d. Et \"B\" (66) < \"a\" (97)."
     }
    ],
+   "pitfalls": [
+    "Croire que l'ordre alphabétique ignore la casse : `sorted([\"b\", \"A\", \"a\"])` donne `['A', 'a', 'b']`. Pour un tri insensible à la casse : `sorted(x, key=str.lower)`.",
+    "Ces méthodes renvoient une nouvelle chaîne (immuabilité) : penser à ré-affecter."
+   ],
+   "remember": "Comparaison de chaînes = caractère par caractère selon le code ; majuscules avant minuscules.",
    "questions": [
     "str-16",
     "str-18",
@@ -143,21 +219,35 @@
   {
    "id": "s-fstring",
    "title": "Formater avec les f-strings",
-   "text": "Le préfixe `f` devant une chaîne permet d'insérer des expressions entre accolades. Après `:`, on précise le format : `.2f` = 2 décimales, `05d` = entier sur 5 caractères complété de zéros.",
+   "goal": "Construire un message qui mélange texte et valeurs (nom, score, prix) proprement, avec le bon nombre de décimales ou un alignement.",
+   "how": [
+    "On place `f` juste avant les guillemets. Dans la chaîne, tout ce qui est entre accolades `{...}` est une expression Python : elle est évaluée, puis convertie en texte et insérée.",
+    "On peut mettre n'importe quelle expression : une variable, un calcul `{a + b}`, un appel `{len(x)}`.",
+    "Après deux-points, on ajoute une spécification de format. `.2f` : nombre décimal arrondi à 2 chiffres après la virgule. `05d` : entier écrit sur 5 caractères minimum, complété à gauche par des zéros.",
+    "Avantage sur la concaténation `+` : pas besoin de `str()`, et le texte final se lit d'un coup d'œil."
+   ],
    "examples": [
     {
      "code": "name = \"Ada\"\nprint(f\"Salut {name}\")",
-     "out": "Salut Ada"
+     "out": "Salut Ada",
+     "note": "{name} est remplacé par la valeur de la variable."
     },
     {
      "code": "x = 3.14159\nprint(f\"{x:.2f}\")",
-     "out": "3.14"
+     "out": "3.14",
+     "note": "Arrondi à 2 décimales (arrondi, pas troncature)."
     },
     {
      "code": "print(f\"{42:05d}\")",
-     "out": "00042"
+     "out": "00042",
+     "note": "Largeur 5, remplissage par des zéros à gauche."
     }
    ],
+   "pitfalls": [
+    "Oublier le `f` : `\"Salut {name}\"` affiche littéralement les accolades.",
+    "`.2f` attend un nombre : l'appliquer à une chaîne lève `ValueError`."
+   ],
+   "remember": "f\"...{expression:format}...\" ; .2f = 2 décimales ; 05d = 5 chiffres complétés par des zéros.",
    "questions": [
     "str-14",
     "str-15",
@@ -167,17 +257,30 @@
   {
    "id": "s-operateurs",
    "title": "Les opérateurs + et * sur les chaînes",
-   "text": "`+` concatène deux chaînes (rien n'est calculé : `\"5\" + \"5\"` donne `\"55\"`). `*` répète une chaîne un nombre entier de fois. Mélanger str et int avec `+` lève `TypeError` : convertir avec `str()` ou utiliser une f-string.",
+   "goal": "Assembler ou répéter des chaînes, et éviter l'erreur classique qui consiste à additionner du texte et un nombre.",
+   "how": [
+    "Sur des chaînes, `+` ne calcule rien : il colle (concatène). `\"5\" + \"5\"` donne `\"55\"`, car ce sont deux textes.",
+    "`*` avec un entier répète la chaîne : `\"ab\" * 3` donne `\"ababab\"`. Sans séparateur.",
+    "Python ne convertit jamais automatiquement entre texte et nombre. `\"a\" + 1` est ambigu (concaténer ? additionner ?), donc Python refuse avec `TypeError`.",
+    "Pour mélanger : convertir explicitement avec `str(1)`, ou utiliser une f-string. Dans l'autre sens, `int(\"5\")` transforme un texte en nombre."
+   ],
    "examples": [
     {
      "code": "print(\"5\" + \"5\", \"ab\" * 3)",
-     "out": "55 ababab"
+     "out": "55 ababab",
+     "note": "Deux textes collés, et une chaîne répétée trois fois."
     },
     {
      "code": "print(\"a\" + str(1))",
-     "out": "a1"
+     "out": "a1",
+     "note": "Conversion explicite de l'entier en texte avant la concaténation."
     }
    ],
+   "pitfalls": [
+    "Une valeur lue avec `input()` est TOUJOURS une chaîne : `input() + 1` lève `TypeError`.",
+    "`\"ab\" * 2.0` lève `TypeError` : la répétition exige un entier."
+   ],
+   "remember": "+ colle, * répète ; jamais str + int sans conversion.",
    "questions": [
     "str-05",
     "str-06",

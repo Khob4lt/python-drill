@@ -71,7 +71,14 @@ def check_lessons(theme_file: str, qids: set[str]) -> int:
     bad = 0
     covered = []
     for sec in json.loads(path.read_text())["sections"]:
+        for field in ("goal", "how", "remember"):
+            if not sec.get(field):
+                print(f"[{sec['id']}] champ de cours manquant : {field}")
+                bad += 1
         for e in sec["examples"]:
+            if not e.get("note"):
+                print(f"[{sec['id']}] exemple sans commentaire : {e['code']!r}")
+                bad += 1
             got = run(e["code"])
             if got != e["out"]:
                 print(f"[{sec['id']}] l'exemple {e['code']!r} donne {got!r}, annoncé {e['out']!r}")

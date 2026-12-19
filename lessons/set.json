@@ -4,25 +4,42 @@
   {
    "id": "st-creer",
    "title": "Ensembles : créer et dédoublonner",
-   "text": "Un ensemble (`set`) est une collection SANS doublon et SANS ordre : pas d'indice (`s[0]` lève `TypeError`). `set(itérable)` dédoublonne. Attention : `{}` est un dictionnaire vide, l'ensemble vide s'écrit `set()`. Les éléments doivent être hachables (pas de liste). `x in s` est très rapide.",
+   "goal": "Éliminer des doublons, compter les éléments distincts, ou tester très vite si une valeur fait partie d'une collection.",
+   "how": [
+    "Un ensemble (`set`) ressemble aux ensembles mathématiques : chaque élément y est au plus UNE fois, et il n'y a pas d'ordre.",
+    "Pas d'ordre signifie pas de position : `s[0]` lève `TypeError`. On parcourt un ensemble avec `for`, ou on le trie avec `sorted(s)` (qui renvoie une liste).",
+    "`set(itérable)` construit un ensemble en éliminant les doublons. `len(set(x))` compte donc les valeurs distinctes.",
+    "`{}` crée un DICTIONNAIRE vide (les accolades étaient d'abord réservées aux dictionnaires). L'ensemble vide s'écrit `set()`.",
+    "Comme les clés de dictionnaire, les éléments doivent être hachables (immuables) : pas de liste dans un ensemble.",
+    "`x in s` est quasi instantané, même sur un million d'éléments, alors que `x in liste` doit parcourir la liste."
+   ],
    "examples": [
     {
      "code": "print({1, 1, 2})",
-     "out": "{1, 2}"
+     "out": "{1, 2}",
+     "note": "Le doublon 1 disparaît."
     },
     {
      "code": "print(len(set(\"mississippi\")))",
-     "out": "4"
+     "out": "4",
+     "note": "m, i, s, p : 4 lettres distinctes."
     },
     {
      "code": "print(type({}).__name__, type(set()).__name__)",
-     "out": "dict set"
+     "out": "dict set",
+     "note": "{} est un dict ; set() est l'ensemble vide."
     },
     {
      "code": "print(sorted(set([3, 1, 3])))",
-     "out": "[1, 3]"
+     "out": "[1, 3]",
+     "note": "Dédoublonner puis trier (sorted renvoie une liste ordonnée)."
     }
    ],
+   "pitfalls": [
+    "Compter sur l'ordre d'affichage d'un ensemble : il n'est pas garanti.",
+    "`set(\"abc\")` donne les lettres `{'a', 'b', 'c'}`, pas `{'abc'}`."
+   ],
+   "remember": "set = sans doublon, sans ordre, sans indice ; set() vide (pas {}) ; in très rapide.",
    "questions": [
     "set-01",
     "set-02",
@@ -38,21 +55,35 @@
   {
    "id": "st-modif",
    "title": "Ajouter et retirer",
-   "text": "`add(x)` ajoute (sans effet si x est déjà présent). `remove(x)` retire et lève `KeyError` si x est absent ; `discard(x)` retire sans erreur.",
+   "goal": "Tenir à jour une collection d'éléments uniques : déjà vus, visiteurs, tags.",
+   "how": [
+    "`add(x)` ajoute x. Si x est déjà présent, rien ne se passe (pas d'erreur, pas de doublon).",
+    "`remove(x)` retire x, et lève `KeyError` si x est absent. À utiliser quand l'absence est anormale.",
+    "`discard(x)` retire x s'il est présent, et ne fait rien sinon. À utiliser quand on veut juste « s'assurer que x n'y est plus ».",
+    "Comme les listes, un ensemble est modifiable : ces méthodes agissent sur place et renvoient `None`."
+   ],
    "examples": [
     {
      "code": "s = {1}\ns.add(2)\ns.add(2)\nprint(s)",
-     "out": "{1, 2}"
+     "out": "{1, 2}",
+     "note": "Le second add(2) est sans effet."
     },
     {
      "code": "s = {1, 2}\ns.discard(9)\nprint(s)",
-     "out": "{1, 2}"
+     "out": "{1, 2}",
+     "note": "9 est absent : discard ne dit rien."
     },
     {
      "code": "s = {1}\ntry:\n    s.remove(9)\nexcept KeyError:\n    print(\"absent\")",
-     "out": "absent"
+     "out": "absent",
+     "note": "9 est absent : remove lève KeyError."
     }
    ],
+   "pitfalls": [
+    "Utiliser `append` : les ensembles n'en ont pas (`AttributeError`), c'est `add`.",
+    "`s = s.add(x)` met `None` dans s."
+   ],
+   "remember": "add (sans doublon) ; remove (KeyError si absent) ; discard (silencieux).",
    "questions": [
     "set-08",
     "set-09",
@@ -63,21 +94,37 @@
   {
    "id": "st-ops",
    "title": "Opérations entre ensembles",
-   "text": "`|` union, `&` intersection, `-` différence, `^` différence symétrique (dans l'un OU l'autre, pas dans les deux). `<=` teste l'inclusion.",
+   "goal": "Comparer deux collections : éléments communs, éléments en plus, éléments propres à chacune (amis communs, fichiers manquants...).",
+   "how": [
+    "Union `a | b` : tous les éléments présents dans a OU dans b.",
+    "Intersection `a & b` : les éléments présents dans a ET dans b.",
+    "Différence `a - b` : les éléments de a qui ne sont PAS dans b. Attention, `a - b` et `b - a` sont différents.",
+    "Différence symétrique `a ^ b` : les éléments présents dans un seul des deux (dans a ou b, mais pas dans les deux). C'est `(a | b) - (a & b)`.",
+    "Inclusion `a <= b` : vrai si chaque élément de a est aussi dans b (a est un sous-ensemble de b).",
+    "Chaque opération renvoie un NOUVEL ensemble ; a et b ne changent pas."
+   ],
    "examples": [
     {
      "code": "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b, a & b)",
-     "out": "{1, 2, 3, 4} {3}"
+     "out": "{1, 2, 3, 4} {3}",
+     "note": "Union : tout ; intersection : seulement le 3, commun aux deux."
     },
     {
      "code": "a = {1, 2, 3}\nb = {3, 4}\nprint(a - b, a ^ b)",
-     "out": "{1, 2} {1, 2, 4}"
+     "out": "{1, 2} {1, 2, 4}",
+     "note": "a - b : ce qui est propre à a ; a ^ b : tout sauf le 3 commun."
     },
     {
      "code": "print({1} <= {1, 2})",
-     "out": "True"
+     "out": "True",
+     "note": "Tous les éléments de {1} sont dans {1, 2}."
     }
    ],
+   "pitfalls": [
+    "Utiliser `+` : il n'existe pas pour les ensembles (`TypeError`), c'est `|`.",
+    "Oublier que la différence n'est pas symétrique."
+   ],
+   "remember": "| ou ; & et ; - privé de ; ^ l'un ou l'autre pas les deux ; <= inclus dans.",
    "questions": [
     "set-03",
     "set-04",
@@ -91,25 +138,42 @@
   {
    "id": "st-tuple",
    "title": "Tuples : immuables, mais en surface",
-   "text": "Un tuple est une séquence IMMUABLE : `t[0] = 9` lève `TypeError`. Avec un seul élément, la virgule est obligatoire : `(5,)` ; `(5)` est simplement l'entier 5. `+` concatène, la comparaison est lexicographique, et un tuple est hachable (clé de dictionnaire, élément d'ensemble). L'immuabilité est superficielle : une liste placée dans un tuple reste modifiable. Une fonction qui « renvoie plusieurs valeurs » renvoie en fait un tuple.",
+   "goal": "Regrouper quelques valeurs qui vont ensemble et ne doivent pas changer (coordonnées, date, couple nom/âge), ou renvoyer plusieurs valeurs d'une fonction.",
+   "how": [
+    "Un tuple est une séquence comme une liste (indices, tranches, `len`, `in`), mais IMMUABLE : on ne peut ni modifier, ni ajouter, ni retirer d'élément. `t[0] = 9` lève `TypeError`.",
+    "C'est la VIRGULE qui crée un tuple, pas les parenthèses. `(5)` est juste l'entier 5 entre parenthèses ; le tuple à un élément s'écrit `(5,)`.",
+    "`+` concatène deux tuples en un nouveau tuple. Les comparaisons se font élément par élément, de gauche à droite, comme pour les chaînes.",
+    "Étant immuable, un tuple est hachable : il peut servir de clé de dictionnaire ou d'élément d'ensemble.",
+    "L'immuabilité est SUPERFICIELLE : le tuple ne peut pas changer QUELS objets il contient, mais si l'un d'eux est une liste, cette liste peut être modifiée.",
+    "`return 1, 2` renvoie en réalité un seul objet : le tuple `(1, 2)`."
+   ],
    "examples": [
     {
      "code": "print(type((5)).__name__, type((5,)).__name__)",
-     "out": "int tuple"
+     "out": "int tuple",
+     "note": "Sans virgule : un entier. Avec virgule : un tuple."
     },
     {
      "code": "print((1, 2) + (3,), (1, 2) < (1, 3))",
-     "out": "(1, 2, 3) True"
+     "out": "(1, 2, 3) True",
+     "note": "Concaténation ; comparaison : 1 = 1, puis 2 < 3."
     },
     {
      "code": "t = ([1], 2)\nt[0].append(5)\nprint(t)",
-     "out": "([1, 5], 2)"
+     "out": "([1, 5], 2)",
+     "note": "Le tuple contient toujours la même liste, mais la liste elle-même a changé."
     },
     {
      "code": "def f():\n    return 1, 2\nprint(f())",
-     "out": "(1, 2)"
+     "out": "(1, 2)",
+     "note": "La virgule dans return construit un tuple."
     }
    ],
+   "pitfalls": [
+    "Une virgule en trop à la fin d'une affectation : `x = 5,` fait de x un tuple.",
+    "Un tuple contenant une liste n'est plus hachable : `{([1], 2)}` lève `TypeError`."
+   ],
+   "remember": "Tuple = séquence immuable ; la virgule le crée ; (5,) ; immuable en surface seulement.",
    "questions": [
     "set-15",
     "set-16",
@@ -123,21 +187,36 @@
   {
    "id": "st-unpack",
    "title": "Dépaquetage",
-   "text": "On répartit un tuple (ou une liste) dans des variables : `a, b = 1, 2`. Le nombre de variables doit correspondre (`ValueError` sinon), sauf avec `*` qui absorbe le reste dans une liste. Échanger deux variables : `a, b = b, a`.",
+   "goal": "Récupérer en une ligne les valeurs d'un tuple ou d'une liste dans des variables nommées : coordonnées, résultat multiple d'une fonction, échange de deux variables.",
+   "how": [
+    "`a, b = 1, 2` : à droite, Python construit le tuple `(1, 2)` ; à gauche, il répartit ses éléments dans a et b, dans l'ordre.",
+    "Le nombre de variables doit être EXACTEMENT égal au nombre d'éléments. Trop ou pas assez : `ValueError`.",
+    "Une variable précédée de `*` absorbe « tout le reste » sous forme de LISTE (éventuellement vide) : `premier, *reste = x`.",
+    "Échange de deux variables sans variable temporaire : `a, b = b, a`. Le côté droit est entièrement évalué (tuple des anciennes valeurs) AVANT l'affectation.",
+    "Le même mécanisme agit dans `for k, v in d.items():` : chaque couple est dépaqueté."
+   ],
    "examples": [
     {
      "code": "a, b = 1, 2\na, b = b, a\nprint(a, b)",
-     "out": "2 1"
+     "out": "2 1",
+     "note": "Le tuple (b, a) = (2, 1) est construit d'abord, puis réparti."
     },
     {
      "code": "first, *rest = [1, 2, 3]\nprint(first, rest)",
-     "out": "1 [2, 3]"
+     "out": "1 [2, 3]",
+     "note": "*rest récupère les éléments restants dans une liste."
     },
     {
      "code": "try:\n    a, b = (1, 2, 3)\nexcept ValueError:\n    print(\"ValueError\")",
-     "out": "ValueError"
+     "out": "ValueError",
+     "note": "3 valeurs pour 2 variables : ValueError."
     }
    ],
+   "pitfalls": [
+    "`*` donne toujours une LISTE, même si on dépaquette un tuple.",
+    "Un seul `*` par affectation."
+   ],
+   "remember": "Autant de variables que de valeurs, sauf avec * qui prend le reste en liste ; a, b = b, a échange.",
    "questions": [
     "set-17",
     "set-18",

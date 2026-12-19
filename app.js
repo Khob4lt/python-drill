@@ -76,10 +76,19 @@ function themePage(name) {
 }
 
 // ---------- cours ----------
+// Une section = un mini-cours : but, fonctionnement, exemples commentés, pièges, à retenir.
 function sectionHTML(sec) {
+  const block = (cls, label, body) => `<div class="blk ${cls}"><h3>${label}</h3>${body}</div>`;
   const exs = sec.examples.map((e) =>
-    `<pre>${esc(e.code)}</pre><p class="out">→ ${esc(e.out)}</p>`).join("");
-  return `<section id="sec-${sec.id}"><h2>${esc(sec.title)}</h2><p>${rich(sec.text)}</p>${exs}</section>`;
+    `<pre>${esc(e.code)}</pre><p class="out">→ ${esc(e.out)}</p>` +
+    (e.note ? `<p class="note">${rich(e.note)}</p>` : "")).join("");
+  const traps = (sec.pitfalls || []).map((t) => `<li>${rich(t)}</li>`).join("");
+  return `<section id="sec-${sec.id}"><h2>${esc(sec.title)}</h2>
+    ${block("goal", "🎯 À quoi ça sert", `<p>${rich(sec.goal)}</p>`)}
+    ${block("how", "⚙️ Comment ça marche", sec.how.map((t) => `<p>${rich(t)}</p>`).join(""))}
+    ${block("ex", "💡 Exemples commentés", exs)}
+    ${traps ? block("trap", "⚠️ Pièges", `<ul>${traps}</ul>`) : ""}
+    ${block("keep", "📌 À retenir", `<p>${rich(sec.remember)}</p>`)}</section>`;
 }
 
 function course(name) {

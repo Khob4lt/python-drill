@@ -4,21 +4,34 @@
   {
    "id": "l-index",
    "title": "Indices et tranches",
-   "text": "Même logique que pour les chaînes : indices à partir de 0, négatifs depuis la fin, `[début:fin:pas]` avec la fin exclue. Un indice hors limites lève `IndexError` (et `KeyError` est réservé aux dictionnaires).",
+   "goal": "Lire un élément ou une portion d'une liste : le premier client, les trois derniers scores, un élément sur deux.",
+   "how": [
+    "Une liste est une séquence ordonnée, comme une chaîne : mêmes indices à partir de 0, mêmes indices négatifs depuis la fin, même syntaxe de tranche `[début:fin:pas]` avec la fin exclue.",
+    "Différence importante avec les chaînes : une tranche de liste crée une NOUVELLE liste (une copie de la portion). La modifier ne touche pas l'originale.",
+    "Accéder à un indice qui n'existe pas lève `IndexError`. `KeyError` est réservé aux dictionnaires, quand une clé est absente."
+   ],
    "examples": [
     {
      "code": "x = [1, 2, 3, 4, 5]\nprint(x[1:-1])",
-     "out": "[2, 3, 4]"
+     "out": "[2, 3, 4]",
+     "note": "1 inclus, -1 (le dernier) exclu : on retire le premier et le dernier élément."
     },
     {
      "code": "x = [1, 2, 3, 4, 5]\nprint(x[::2])",
-     "out": "[1, 3, 5]"
+     "out": "[1, 3, 5]",
+     "note": "Pas de 2 : un élément sur deux à partir du premier."
     },
     {
      "code": "x = [1, 2, 3]\nprint(x[::-1])",
-     "out": "[3, 2, 1]"
+     "out": "[3, 2, 1]",
+     "note": "Pas de -1 : nouvelle liste inversée, x n'est pas modifiée."
     }
    ],
+   "pitfalls": [
+    "`x[len(x)]` lève `IndexError` : le dernier indice valide est `len(x) - 1`.",
+    "Confondre `IndexError` (liste, position) et `KeyError` (dictionnaire, clé)."
+   ],
+   "remember": "Mêmes règles d'indice et de tranche que les chaînes ; une tranche renvoie une nouvelle liste.",
    "questions": [
     "list-07",
     "list-08",
@@ -29,29 +42,48 @@
   {
    "id": "l-ajouter",
    "title": "Ajouter et retirer des éléments",
-   "text": "`append(v)` ajoute UN élément à la fin (même si c'est une liste). `extend(iterable)` ajoute chacun de ses éléments. `insert(i, v)` place v à l'indice i. `pop()` retire et renvoie le dernier élément (`pop(i)` celui d'indice i). `index(v)` cherche la position et lève `ValueError` si absent : il n'y a pas de `find` pour les listes.",
+   "goal": "Faire grandir ou rétrécir une liste au fil du programme : ajouter un élément lu, retirer le dernier traité, insérer à une position précise.",
+   "how": [
+    "Contrairement aux chaînes, une liste est MODIFIABLE (mutable) : ces méthodes changent la liste elle-même, sur place.",
+    "`append(v)` ajoute v à la fin, tel quel, comme UN seul élément. Si v est une liste, on obtient une liste dans la liste.",
+    "`extend(itérable)` parcourt l'itérable et ajoute chacun de ses éléments un par un. C'est l'équivalent de `x += itérable`.",
+    "`insert(i, v)` place v à l'indice i et décale les éléments suivants vers la droite.",
+    "`pop()` retire le dernier élément ET le renvoie (on peut le récupérer). `pop(i)` fait de même pour l'indice i. `remove(v)` retire la première occurrence de la VALEUR v.",
+    "`index(v)` renvoie la position de v, ou lève `ValueError` si v est absent. Les listes n'ont pas de méthode `find`."
+   ],
    "examples": [
     {
      "code": "x = [1, 2, 3]\nx.append([4, 5])\nprint(x)",
-     "out": "[1, 2, 3, [4, 5]]"
+     "out": "[1, 2, 3, [4, 5]]",
+     "note": "append ajoute la liste [4, 5] comme un seul élément : la longueur passe à 4."
     },
     {
      "code": "x = [1, 2, 3]\nx.extend([4, 5])\nprint(x)",
-     "out": "[1, 2, 3, 4, 5]"
+     "out": "[1, 2, 3, 4, 5]",
+     "note": "extend ajoute 4 puis 5 : la longueur passe à 5."
     },
     {
      "code": "x = [1, 3]\nx.insert(1, 2)\nprint(x)",
-     "out": "[1, 2, 3]"
+     "out": "[1, 2, 3]",
+     "note": "2 est inséré à l'indice 1, le 3 est décalé."
     },
     {
      "code": "x = [1, 2, 3]\nprint(x.pop(), x)",
-     "out": "3 [1, 2]"
+     "out": "3 [1, 2]",
+     "note": "pop renvoie 3 et le retire : la liste devient [1, 2]."
     },
     {
      "code": "print([1, 2, 3].index(2))",
-     "out": "1"
+     "out": "1",
+     "note": "La valeur 2 est à l'indice 1."
     }
    ],
+   "pitfalls": [
+    "`x = x.append(4)` met `None` dans x : append modifie sur place et renvoie `None`.",
+    "`x.extend(\"ab\")` ajoute `'a'` et `'b'` séparément (une chaîne est itérable).",
+    "`pop()` sur une liste vide lève `IndexError`."
+   ],
+   "remember": "append = 1 élément ; extend = chaque élément ; pop retire ET renvoie ; ces méthodes renvoient None (sauf pop).",
    "questions": [
     "list-01",
     "list-02",
@@ -66,33 +98,52 @@
   {
    "id": "l-trier",
    "title": "Trier, inverser, chercher le max",
-   "text": "Deux familles. Les MÉTHODES (`x.sort()`, `x.reverse()`) agissent sur place et renvoient `None`. Les FONCTIONS (`sorted(x)`, `reversed(x)`) renvoient un nouvel objet et laissent `x` intact. Le tri des chaînes suit le code des caractères (majuscules d'abord). `key=` indique sur quoi comparer, sans changer les éléments renvoyés.",
+   "goal": "Classer des données (notes, noms, prix) et extraire rapidement le plus grand, le plus petit ou la somme.",
+   "how": [
+    "Il existe deux façons de trier, et la différence est essentielle.",
+    "La MÉTHODE `x.sort()` trie la liste sur place : x est modifiée, et la méthode renvoie `None`. Même chose pour `x.reverse()`.",
+    "La FONCTION `sorted(x)` crée une nouvelle liste triée et la renvoie ; x reste intacte. Elle accepte n'importe quel itérable (chaîne, ensemble, dictionnaire). `reversed(x)` renvoie un itérateur inversé.",
+    "`reverse=True` trie dans l'ordre décroissant.",
+    "`key=fonction` indique SUR QUOI comparer : Python appelle la fonction sur chaque élément et compare les résultats, mais renvoie les éléments d'origine. `key=len` trie par longueur, `key=str.lower` ignore la casse.",
+    "`max`, `min`, `sum`, `len` sont des fonctions qui parcourent la liste et renvoient une seule valeur. `max` et `min` acceptent aussi `key=`."
+   ],
    "examples": [
     {
      "code": "x = [3, 1, 2]\nprint(x.sort(), x)",
-     "out": "None [1, 2, 3]"
+     "out": "None [1, 2, 3]",
+     "note": "sort() renvoie None (affiché en premier) mais x est bien triée."
     },
     {
      "code": "x = [3, 1, 2]\nprint(sorted(x), x)",
-     "out": "[1, 2, 3] [3, 1, 2]"
+     "out": "[1, 2, 3] [3, 1, 2]",
+     "note": "sorted renvoie une nouvelle liste triée ; x est inchangée."
     },
     {
      "code": "print(sorted([\"b\", \"A\", \"c\"]))",
-     "out": "['A', 'b', 'c']"
+     "out": "['A', 'b', 'c']",
+     "note": "Les majuscules passent avant les minuscules (ordre des codes de caractères)."
     },
     {
      "code": "print(sorted([3, 1, 2], reverse=True))",
-     "out": "[3, 2, 1]"
+     "out": "[3, 2, 1]",
+     "note": "reverse=True : ordre décroissant."
     },
     {
      "code": "print(max([3, 9, 2], key=lambda n: -n))",
-     "out": "2"
+     "out": "2",
+     "note": "On compare -n : le plus grand -n est -2, donc max renvoie l'élément d'origine 2."
     },
     {
      "code": "print(max([1, 5, 3]), min([1, 5, 3]), sum([1, 5, 3]), len([1, 5, 3]))",
-     "out": "5 1 9 3"
+     "out": "5 1 9 3",
+     "note": "Les quatre fonctions d'agrégation de base."
     }
    ],
+   "pitfalls": [
+    "`x = x.sort()` : x vaut maintenant `None`.",
+    "Trier une liste qui mélange nombres et chaînes lève `TypeError` (Python ne sait pas comparer 1 et \"a\")."
+   ],
+   "remember": "x.sort() modifie et renvoie None ; sorted(x) renvoie une nouvelle liste ; key= choisit le critère.",
    "questions": [
     "list-03",
     "list-04",
@@ -106,21 +157,36 @@
   {
    "id": "l-copie",
    "title": "Copier une liste",
-   "text": "`b = a` ne copie rien : a et b sont deux noms pour la MÊME liste. Pour une vraie copie : `a.copy()` ou `a[:]`. `==` compare le contenu, `is` demande si c'est le même objet. Attention : la copie est superficielle (les listes imbriquées restent partagées).",
+   "goal": "Éviter qu'une modification « à un endroit » change aussi une liste ailleurs dans le programme sans qu'on l'ait voulu.",
+   "how": [
+    "En Python, une variable est une ÉTIQUETTE collée sur un objet, pas une boîte qui contient l'objet.",
+    "`b = a` ne copie rien : on colle une deuxième étiquette sur la MÊME liste. Modifier via b, c'est modifier la liste que a désigne aussi.",
+    "Pour obtenir une vraie copie indépendante : `a.copy()`, `a[:]` ou `list(a)`. On a alors deux listes distinctes.",
+    "`==` compare le CONTENU (mêmes éléments ?). `is` compare l'IDENTITÉ (même objet en mémoire ?). Deux copies sont `==` mais pas `is`.",
+    "Ces copies sont SUPERFICIELLES : seule la liste extérieure est dupliquée. Si elle contient d'autres listes, ces sous-listes restent partagées. Pour tout dupliquer : `copy.deepcopy(a)`."
+   ],
    "examples": [
     {
      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
-     "out": "[1, 2, 3]"
+     "out": "[1, 2, 3]",
+     "note": "a et b désignent la même liste : l'ajout via b est visible via a."
     },
     {
      "code": "a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a, b)",
-     "out": "[1, 2] [1, 2, 3]"
+     "out": "[1, 2] [1, 2, 3]",
+     "note": "copy() crée une seconde liste : a n'est pas affectée."
     },
     {
      "code": "x = [1, 2, 3]\ny = x[:]\nprint(x is y, x == y)",
-     "out": "False True"
+     "out": "False True",
+     "note": "Contenu identique (==) mais objets distincts (is est faux)."
     }
    ],
+   "pitfalls": [
+    "`grille = [[0] * 3] * 3` crée 3 étiquettes vers la MÊME ligne : modifier une case modifie les 3 lignes. Écrire `[[0] * 3 for _ in range(3)]`.",
+    "Passer une liste à une fonction ne la copie pas : la fonction peut la modifier."
+   ],
+   "remember": "b = a partage ; a.copy() ou a[:] copie (en surface) ; == contenu, is identité.",
    "questions": [
     "list-05",
     "list-06",
@@ -130,13 +196,24 @@
   {
    "id": "l-operateurs",
    "title": "Les opérateurs + et * sur les listes",
-   "text": "`+` concatène deux listes (nouvelle liste). `*` répète le contenu.",
+   "goal": "Combiner des listes ou en initialiser une rapidement avec une valeur répétée.",
+   "how": [
+    "`+` entre deux listes crée une NOUVELLE liste contenant les éléments de la première puis ceux de la seconde. Les deux listes d'origine ne changent pas.",
+    "`*` avec un entier crée une nouvelle liste où le contenu est répété. `[0] * 3` est un moyen rapide d'initialiser une liste de trois zéros.",
+    "Les deux côtés de `+` doivent être des listes : `[1] + 2` lève `TypeError`. Écrire `[1] + [2]`."
+   ],
    "examples": [
     {
      "code": "print([1, 2] + [3], [0] * 3)",
-     "out": "[1, 2, 3] [0, 0, 0]"
+     "out": "[1, 2, 3] [0, 0, 0]",
+     "note": "Concaténation (nouvelle liste) et répétition."
     }
    ],
+   "pitfalls": [
+    "`*` répète des RÉFÉRENCES : avec des éléments modifiables (listes imbriquées), les copies sont partagées (voir « Copier une liste »).",
+    "`x + [v]` dans une boucle recrée une liste à chaque tour ; `x.append(v)` est plus efficace."
+   ],
+   "remember": "+ concatène, * répète ; le résultat est toujours une nouvelle liste.",
    "questions": [
     "list-12",
     "list-13"
@@ -145,17 +222,30 @@
   {
    "id": "l-compr",
    "title": "Compréhensions de liste",
-   "text": "Forme générale : `[expression for x in itérable if condition]`. La condition est facultative. En Python, un entier non nul est « vrai » : `if x % 2` garde les impairs.",
+   "goal": "Construire une liste à partir d'une autre en une ligne : transformer chaque élément, ou ne garder que ceux qui respectent une condition.",
+   "how": [
+    "Forme : `[expression for x in itérable if condition]`. Elle se lit comme une phrase : « l'expression, pour chaque x de l'itérable, si la condition est vraie ».",
+    "C'est l'équivalent compact de cette boucle : créer une liste vide, parcourir l'itérable, tester la condition, faire `append(expression)`.",
+    "La partie `if` est facultative ; sans elle, tous les éléments sont gardés (on fait seulement une transformation).",
+    "La condition est évaluée selon la « vérité » Python : un nombre non nul est vrai, 0 est faux. Donc `if x % 2` garde les nombres dont le reste par 2 n'est pas 0, c'est-à-dire les impairs."
+   ],
    "examples": [
     {
      "code": "print([x * 2 for x in range(3)])",
-     "out": "[0, 2, 4]"
+     "out": "[0, 2, 4]",
+     "note": "Transformation seule : chaque x est multiplié par 2."
     },
     {
      "code": "print([x for x in range(6) if x % 2])",
-     "out": "[1, 3, 5]"
+     "out": "[1, 3, 5]",
+     "note": "Filtre seul : x % 2 vaut 1 (vrai) pour les impairs, 0 (faux) pour les pairs."
     }
    ],
+   "pitfalls": [
+    "Avec un `if ... else`, la syntaxe change et se place AVANT le for : `[a if c else b for x in it]`.",
+    "Une compréhension sert à construire une liste, pas à exécuter des actions (`[print(x) for x in it]` est un mauvais usage)."
+   ],
+   "remember": "[transformation for x in source if filtre] = boucle + append en une ligne.",
    "questions": [
     "list-14",
     "list-15"
@@ -164,21 +254,35 @@
   {
    "id": "l-iter",
    "title": "zip, enumerate et map",
-   "text": "`zip(a, b)` apparie les éléments et s'arrête au plus court. `enumerate(it, start=0)` fournit des couples (indice, valeur). `map(f, it)` applique f à chaque élément ; pratique avant `join`, qui n'accepte que des str. Ces trois fonctions renvoient des itérateurs : envelopper dans `list(...)` pour les afficher.",
+   "goal": "Parcourir plusieurs séquences en parallèle, connaître la position de chaque élément pendant une boucle, ou appliquer une fonction à tous les éléments.",
+   "how": [
+    "`zip(a, b)` forme des couples : (1er de a, 1er de b), (2e de a, 2e de b)... Il s'arrête dès que la plus courte séquence est épuisée ; les éléments en trop sont ignorés.",
+    "`enumerate(it)` fournit des couples (indice, valeur). Usage typique : `for i, v in enumerate(x):` au lieu de `for i in range(len(x)):`. `start=1` fait commencer la numérotation à 1.",
+    "`map(f, it)` appelle f sur chaque élément. Très utile avant `join`, qui exige des chaînes : `map(str, nombres)`.",
+    "Ces trois fonctions renvoient des ITÉRATEURS paresseux : ils produisent les valeurs à la demande, une seule fois. Pour les voir, on les convertit avec `list(...)`."
+   ],
    "examples": [
     {
      "code": "print(list(zip([1, 2, 3], \"ab\")))",
-     "out": "[(1, 'a'), (2, 'b')]"
+     "out": "[(1, 'a'), (2, 'b')]",
+     "note": "La chaîne \"ab\" n'a que 2 éléments : le 3 est ignoré."
     },
     {
      "code": "print(list(enumerate(\"ab\", start=1)))",
-     "out": "[(1, 'a'), (2, 'b')]"
+     "out": "[(1, 'a'), (2, 'b')]",
+     "note": "Numérotation à partir de 1 grâce à start=1."
     },
     {
      "code": "print(\", \".join(map(str, [1, 2])))",
-     "out": "1, 2"
+     "out": "1, 2",
+     "note": "Chaque nombre converti en texte, puis collé avec \", \"."
     }
    ],
+   "pitfalls": [
+    "`print(zip(a, b))` affiche `<zip object ...>`, pas les couples.",
+    "Un itérateur s'épuise : après un premier `list(z)`, un second `list(z)` donne `[]`."
+   ],
+   "remember": "zip apparie (s'arrête au plus court) ; enumerate donne (indice, valeur) ; map applique ; tous paresseux.",
    "questions": [
     "list-16",
     "list-17",

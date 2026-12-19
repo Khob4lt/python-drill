@@ -42,3 +42,15 @@ pre { margin-bottom: 6px; }
 .out { margin: 0 0 14px; color: var(--ok); font: 15px ui-monospace, "DejaVu Sans Mono", monospace; }
 .sheet { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--bg);
   padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+
+/* blocs du cours */
+h3 { font-size: 14px; margin: 0 0 6px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.blk { margin: 14px 0; }
+.blk p, .blk li { font-size: 16px; line-height: 1.5; }
+.blk ul { margin: 0; padding-left: 20px; }
+.blk li { margin-bottom: 6px; }
+.blk.goal, .blk.keep { background: var(--card); border-radius: 10px; padding: 12px 14px; }
+.blk.keep { border-left: 4px solid var(--accent); }
+.blk.keep p { margin: 0; font-weight: 600; }
+.blk.trap li::marker { color: var(--ko); }
+.note { margin: -8px 0 16px; color: var(--dim); font-size: 15px; }

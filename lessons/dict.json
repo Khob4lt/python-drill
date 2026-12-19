@@ -4,25 +4,42 @@
   {
    "id": "d-acces",
    "title": "Lire, ajouter, supprimer",
-   "text": "Un dictionnaire associe des clés à des valeurs. `d[clé]` lit la valeur et lève `KeyError` si la clé est absente. `d[clé] = v` ajoute ou remplace. `del d[clé]` supprime. `clé in d` teste la présence d'une CLÉ, jamais d'une valeur. `len(d)` compte les paires.",
+   "goal": "Retrouver une information à partir d'un nom plutôt que d'une position : le prix d'un produit, le téléphone d'un contact, la note d'un élève.",
+   "how": [
+    "Un dictionnaire associe des CLÉS à des VALEURS : `{\"pomme\": 2, \"kiwi\": 5}`. On n'accède pas par position (pas d'indice 0, 1...), mais par clé.",
+    "`d[clé]` lit la valeur associée. Si la clé n'existe pas, Python lève `KeyError`.",
+    "`d[clé] = v` sert à la fois à AJOUTER (clé absente) et à REMPLACER (clé présente). Il n'y a pas de méthode `append`.",
+    "`del d[clé]` supprime la paire. `len(d)` compte les paires.",
+    "`x in d` teste si x est une CLÉ du dictionnaire. Il ne regarde jamais les valeurs ; pour cela : `x in d.values()`.",
+    "Depuis Python 3.7, un dictionnaire conserve l'ordre d'insertion des clés."
+   ],
    "examples": [
     {
      "code": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(d)",
-     "out": "{'a': 1, 'b': 2}"
+     "out": "{'a': 1, 'b': 2}",
+     "note": "\"b\" n'existait pas : la paire est ajoutée à la fin."
     },
     {
      "code": "d = {\"a\": 1, \"b\": 2}\ndel d[\"a\"]\nprint(d)",
-     "out": "{'b': 2}"
+     "out": "{'b': 2}",
+     "note": "La paire de clé \"a\" disparaît."
     },
     {
      "code": "d = {\"x\": 2}\nprint(\"x\" in d, 2 in d)",
-     "out": "True False"
+     "out": "True False",
+     "note": "\"x\" est une clé (True) ; 2 est seulement une valeur (False)."
     },
     {
      "code": "d = {\"a\": 1}\ntry:\n    d[\"b\"]\nexcept KeyError:\n    print(\"absente\")",
-     "out": "absente"
+     "out": "absente",
+     "note": "Lire une clé absente lève KeyError, ici intercepté."
     }
    ],
+   "pitfalls": [
+    "Croire que `in` cherche dans les valeurs.",
+    "Lire `d[clé]` sans être sûr que la clé existe : utiliser `get` (section suivante)."
+   ],
+   "remember": "d[k] lit (KeyError si absente) ; d[k] = v ajoute ou remplace ; in teste les clés.",
    "questions": [
     "dict-01",
     "dict-04",
@@ -34,25 +51,40 @@
   {
    "id": "d-defaut",
    "title": "get, pop, setdefault, Counter",
-   "text": "Pour éviter `KeyError` : `d.get(clé)` renvoie `None` si la clé est absente, `d.get(clé, défaut)` renvoie le défaut. `d.pop(clé)` retire et renvoie la valeur (`KeyError` si absente, sauf si on donne un défaut). `d.setdefault(clé, défaut)` renvoie la valeur existante, ou ajoute la clé avec le défaut puis le renvoie. Pour compter, `collections.Counter` renvoie 0 pour une clé absente.",
+   "goal": "Lire ou mettre à jour un dictionnaire sans faire planter le programme quand une clé manque, et compter des occurrences proprement.",
+   "how": [
+    "`d.get(clé)` renvoie la valeur si la clé existe, sinon `None` (pas d'erreur). `d.get(clé, défaut)` renvoie `défaut` à la place de `None`. Le dictionnaire n'est PAS modifié.",
+    "`d.pop(clé)` retire la paire et renvoie la valeur. Clé absente : `KeyError`, sauf si on fournit un défaut : `d.pop(clé, None)`.",
+    "`d.setdefault(clé, défaut)` : si la clé existe, renvoie sa valeur ; sinon, AJOUTE la clé avec `défaut` puis le renvoie. Utile pour regrouper : `d.setdefault(k, []).append(v)`.",
+    "Pour compter, le motif classique est `d[x] = d.get(x, 0) + 1`. `collections.Counter` le fait tout seul : c'est un dictionnaire spécialisé qui renvoie 0 pour une clé absente au lieu de lever `KeyError`."
+   ],
    "examples": [
     {
      "code": "d = {\"a\": 1}\nprint(d.get(\"z\"), d.get(\"z\", 0))",
-     "out": "None 0"
+     "out": "None 0",
+     "note": "Clé absente : None sans défaut, 0 avec défaut. d reste inchangé."
     },
     {
      "code": "d = {\"a\": 1}\nprint(d.pop(\"a\"), d)",
-     "out": "1 {}"
+     "out": "1 {}",
+     "note": "pop renvoie 1 et retire la paire : d devient vide."
     },
     {
      "code": "d = {}\nprint(d.setdefault(\"k\", []), d)",
-     "out": "[] {'k': []}"
+     "out": "[] {'k': []}",
+     "note": "La clé \"k\" n'existait pas : elle est créée avec la liste vide."
     },
     {
      "code": "from collections import Counter\nc = Counter(\"aab\")\nprint(c[\"a\"], c[\"z\"])",
-     "out": "2 0"
+     "out": "2 0",
+     "note": "Counter a compté chaque lettre ; \"z\" absente donne 0."
     }
    ],
+   "pitfalls": [
+    "Confondre `get` (ne modifie jamais) et `setdefault` (ajoute la clé si absente).",
+    "`d.get(k, 0) + 1` sans réécrire dans `d[k]` : le compteur ne bouge pas."
+   ],
+   "remember": "get lit sans risque ; pop retire et renvoie ; setdefault lit ou crée ; Counter compte.",
    "questions": [
     "dict-02",
     "dict-03",
@@ -67,21 +99,34 @@
   {
    "id": "d-maj",
    "title": "Fusionner et partager",
-   "text": "`d.update(autre)` ajoute les paires de `autre` et écrase les clés déjà présentes. Comme pour les listes, `e = d` ne copie rien : `d` et `e` désignent le MÊME dictionnaire. `d.copy()` fait une copie superficielle.",
+   "goal": "Fusionner des réglages (valeurs par défaut + valeurs de l'utilisateur) et éviter de modifier un dictionnaire partagé par erreur.",
+   "how": [
+    "`d.update(autre)` parcourt `autre` et applique `d[clé] = valeur` pour chaque paire : les nouvelles clés sont ajoutées, les clés existantes sont ÉCRASÉES par la nouvelle valeur.",
+    "Comme pour les listes, une variable est une étiquette : `e = d` crée un second nom pour le MÊME dictionnaire. Toute modification via e se voit via d.",
+    "`d.copy()` (ou `dict(d)`) crée un nouveau dictionnaire indépendant. La copie est superficielle : si une valeur est une liste, cette liste reste partagée."
+   ],
    "examples": [
     {
      "code": "d = {\"a\": 1}\nd.update({\"a\": 9, \"c\": 3})\nprint(d)",
-     "out": "{'a': 9, 'c': 3}"
+     "out": "{'a': 9, 'c': 3}",
+     "note": "\"a\" est écrasée (1 → 9), \"c\" est ajoutée."
     },
     {
      "code": "d = {\"a\": 1}\ne = d\ne[\"z\"] = 0\nprint(d)",
-     "out": "{'a': 1, 'z': 0}"
+     "out": "{'a': 1, 'z': 0}",
+     "note": "e et d désignent le même objet : l'ajout via e modifie d."
     },
     {
      "code": "d = {\"a\": 1}\ne = d.copy()\ne[\"z\"] = 0\nprint(d)",
-     "out": "{'a': 1}"
+     "out": "{'a': 1}",
+     "note": "e est une copie : d est intact."
     }
    ],
+   "pitfalls": [
+    "`update` modifie en place et renvoie `None` : `d = d.update(x)` détruit d.",
+    "Une valeur par défaut mutable partagée : copier avant de modifier."
+   ],
+   "remember": "update ajoute et écrase ; e = d partage ; d.copy() copie (en surface).",
    "questions": [
     "dict-10",
     "dict-17",
@@ -91,21 +136,35 @@
   {
    "id": "d-cles",
    "title": "Clés : uniques et hachables",
-   "text": "Une clé est unique : si elle apparaît deux fois dans un littéral, la dernière valeur l'emporte. Une clé doit être hachable, donc immuable : `str`, `int` et `tuple` conviennent, `list`, `dict` et `set` non (`TypeError`).",
+   "goal": "Savoir quels types peuvent servir de clé, et pourquoi une clé ne peut pas apparaître deux fois.",
+   "how": [
+    "Chaque clé est UNIQUE dans un dictionnaire. Si on écrit deux fois la même clé dans un littéral, la seconde affectation remplace la première : la dernière valeur l'emporte.",
+    "Pour retrouver une clé très vite, Python calcule son « hash », une empreinte numérique. Cette empreinte doit rester la même pendant toute la vie de la clé, donc la clé doit être IMMUABLE.",
+    "Clés autorisées : `str`, `int`, `float`, `bool`, `tuple` (s'il ne contient que des immuables), `None`.",
+    "Clés interdites : `list`, `dict`, `set`. Les utiliser lève `TypeError: unhashable type`. Pour une clé composée, transformer la liste en tuple."
+   ],
    "examples": [
     {
      "code": "print({\"a\": 1, \"a\": 2})",
-     "out": "{'a': 2}"
+     "out": "{'a': 2}",
+     "note": "La clé \"a\" est écrite deux fois : seule la dernière valeur reste."
     },
     {
      "code": "print({(1, 2): \"x\"}[(1, 2)])",
-     "out": "x"
+     "out": "x",
+     "note": "Un tuple est immuable : il peut servir de clé (coordonnées, couples...)."
     },
     {
      "code": "try:\n    {[1]: \"x\"}\nexcept TypeError:\n    print(\"TypeError\")",
-     "out": "TypeError"
+     "out": "TypeError",
+     "note": "Une liste est modifiable, donc non hachable : TypeError."
     }
    ],
+   "pitfalls": [
+    "`1` et `True` sont égaux et ont le même hash : `{1: \"a\", True: \"b\"}` ne contient qu'UNE clé.",
+    "Les valeurs, elles, peuvent être de n'importe quel type, y compris des listes."
+   ],
+   "remember": "Clé unique (la dernière gagne) et immuable (str, int, tuple oui ; list, dict, set non).",
    "questions": [
     "dict-12",
     "dict-13",
@@ -115,29 +174,47 @@
   {
    "id": "d-parcours",
    "title": "Parcourir un dictionnaire",
-   "text": "Boucler sur `d` donne les clés (comme `d.keys()`). `d.values()` donne les valeurs, `d.items()` les couples (clé, valeur), à dépaqueter avec `for k, v in d.items()`. Il existe aussi des compréhensions : `{k: v for ...}`. `dict(zip(clés, valeurs))` construit un dictionnaire. `sorted(d)` trie les clés ; `max` et `min` portent sur les clés, et `key=d.get` compare les valeurs à la place. Ne jamais ajouter ou supprimer de clés pendant la boucle (`RuntimeError`).",
+   "goal": "Traiter toutes les entrées d'un dictionnaire : afficher un inventaire, calculer un total, trouver la clé de plus grande valeur, construire un dictionnaire à partir de deux listes.",
+   "how": [
+    "`for k in d:` parcourt les CLÉS (équivalent à `d.keys()`), dans l'ordre d'insertion.",
+    "`d.values()` donne les valeurs. `d.items()` donne des couples (clé, valeur), qu'on dépaquette directement : `for k, v in d.items():`.",
+    "Compréhension de dictionnaire : `{clé: valeur for x in itérable}`, même logique que pour les listes, avec des accolades et deux-points.",
+    "`dict(zip(clés, valeurs))` construit un dictionnaire en appariant deux séquences.",
+    "Les fonctions qui parcourent un dictionnaire (`sorted`, `max`, `min`, `list`) travaillent sur les CLÉS. Pour comparer selon les valeurs, on passe `key=d.get` : la clé renvoyée est celle dont la valeur est la plus grande (ou la plus petite).",
+    "Pendant une boucle sur d, on peut modifier les VALEURS, mais pas ajouter ni supprimer de CLÉS : `RuntimeError`. Boucler sur `list(d)` (une copie des clés) si nécessaire."
+   ],
    "examples": [
     {
      "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d), list(d.values()))",
-     "out": "['a', 'b'] [1, 2]"
+     "out": "['a', 'b'] [1, 2]",
+     "note": "list(d) donne les clés ; values() les valeurs."
     },
     {
      "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d.items()))",
-     "out": "[('a', 1), ('b', 2)]"
+     "out": "[('a', 1), ('b', 2)]",
+     "note": "items() : couples (clé, valeur)."
     },
     {
      "code": "d = {\"a\": 3, \"b\": 1}\nprint(min(d, key=d.get))",
-     "out": "b"
+     "out": "b",
+     "note": "min compare d.get(\"a\")=3 et d.get(\"b\")=1, et renvoie la CLÉ \"b\"."
     },
     {
      "code": "print({n: n + 1 for n in range(3)})",
-     "out": "{0: 1, 1: 2, 2: 3}"
+     "out": "{0: 1, 1: 2, 2: 3}",
+     "note": "Compréhension : chaque n devient une clé associée à n + 1."
     },
     {
      "code": "print(dict(zip(\"xy\", [1, 2])))",
-     "out": "{'x': 1, 'y': 2}"
+     "out": "{'x': 1, 'y': 2}",
+     "note": "zip apparie \"x\"↔1 et \"y\"↔2."
     }
    ],
+   "pitfalls": [
+    "`max(d)` renvoie la plus grande CLÉ, pas la plus grande valeur.",
+    "`for k, v in d:` sans `.items()` lève une erreur (ou dépaquette la clé elle-même si c'est une chaîne de 2 caractères)."
+   ],
+   "remember": "for k in d → clés ; .items() → (clé, valeur) ; key=d.get pour comparer par valeur ; pas d'ajout/suppression pendant la boucle.",
    "questions": [
     "dict-05",
     "dict-06",
