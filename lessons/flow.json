@@ -1,0 +1,260 @@
+{
+ "theme": "flow",
+ "sections": [
+  {
+   "id": "f-try",
+   "title": "try / except : gérer une erreur",
+   "goal": "Empêcher qu'une erreur prévisible (saisie invalide, fichier absent, division par zéro) arrête tout le programme, et réagir proprement à la place.",
+   "how": [
+    "On place le code risqué dans un bloc `try:`. Si une erreur survient, Python ABANDONNE immédiatement le reste du bloc `try`.",
+    "Il cherche alors un `except` dont le type correspond à l'erreur. S'il en trouve un, il exécute ce bloc, puis le programme CONTINUE après l'ensemble try/except, comme si de rien n'était.",
+    "Si aucun `except` ne correspond, l'erreur continue de remonter et arrête le programme (sauf si un `try` plus haut l'attrape).",
+    "On peut enchaîner plusieurs `except` : ils sont testés DANS L'ORDRE et seul le premier qui correspond s'exécute. Un `except` peut aussi recevoir un tuple de types : `except (ValueError, TypeError):`.",
+    "Un `except` attrape aussi les sous-catégories de son type. `Exception` est la famille de presque toutes les erreurs : la placer en dernier.",
+    "`except ValueError as e:` donne accès à l'erreur : `print(e)` pour son message."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    x = int(\"a\")\n    print(\"A\")\nexcept ValueError:\n    print(\"B\")\nprint(\"C\")",
+     "out": "B\nC",
+     "note": "\"A\" est sauté (abandon du try) ; après le except, le programme continue."
+    },
+    {
+     "code": "try:\n    {}[\"k\"]\nexcept IndexError:\n    print(\"I\")\nexcept KeyError:\n    print(\"K\")",
+     "out": "K",
+     "note": "Les except sont testés dans l'ordre ; seul le bon s'exécute."
+    },
+    {
+     "code": "try:\n    1 / 0\nexcept (ValueError, ZeroDivisionError):\n    print(\"calcul impossible\")",
+     "out": "calcul impossible",
+     "note": "Un tuple de types : l'un des deux suffit."
+    }
+   ],
+   "pitfalls": [
+    "Mettre trop de code dans le `try` : une erreur inattendue risque d'être attrapée et cachée. N'y mettre que la ligne risquée.",
+    "Écrire `except Exception` AVANT un type précis : le type précis n'est jamais atteint.",
+    "`except:` seul attrape tout, y compris les fautes de frappe : à éviter."
+   ],
+   "remember": "Erreur dans try → reste du try abandonné → premier except correspondant → le programme continue.",
+   "questions": [
+    "flow-01",
+    "flow-02",
+    "flow-03",
+    "flow-04",
+    "flow-05",
+    "flow-06",
+    "flow-07"
+   ]
+  },
+  {
+   "id": "f-else-finally",
+   "title": "else et finally",
+   "goal": "Séparer clairement le code risqué de la suite normale (else), et garantir qu'un nettoyage a lieu quoi qu'il arrive (finally).",
+   "how": [
+    "Forme complète : `try` → `except` → `else` → `finally`, dans cet ordre. Seul `try` est obligatoire, avec au moins un `except` ou un `finally`.",
+    "`else` s'exécute uniquement si le `try` s'est terminé SANS erreur. `except` et `else` s'excluent : c'est l'un ou l'autre.",
+    "Intérêt du `else` : garder dans le `try` uniquement la ligne qui peut échouer, et mettre la suite dans `else`, où ses propres erreurs ne seront pas attrapées par erreur.",
+    "`finally` s'exécute TOUJOURS : après le `try` réussi, après un `except`, et même quand l'erreur n'est pas gérée ou qu'un `return` quitte la fonction.",
+    "`finally` ne supprime pas une erreur non gérée : il s'exécute, puis l'erreur reprend sa remontée."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    x = 1\nexcept ValueError:\n    print(\"erreur\")\nelse:\n    print(\"ok\", x)",
+     "out": "ok 1",
+     "note": "Pas d'erreur : except ignoré, else exécuté."
+    },
+    {
+     "code": "try:\n    1 / 0\nexcept ZeroDivisionError:\n    print(\"A\")\nfinally:\n    print(\"F\")",
+     "out": "A\nF",
+     "note": "Erreur gérée, puis finally."
+    },
+    {
+     "code": "def f():\n    try:\n        return \"R\"\n    finally:\n        print(\"F\")\nprint(f())",
+     "out": "F\nR",
+     "note": "finally passe avant que la valeur ne soit rendue."
+    }
+   ],
+   "pitfalls": [
+    "Croire que `else` s'exécute « si l'except n'a pas marché » : il s'exécute s'il n'y a eu AUCUNE erreur.",
+    "Mettre un `return` dans `finally` : il écrase le `return` du `try` et peut même avaler une erreur."
+   ],
+   "remember": "else = seulement si aucune erreur ; finally = toujours, même après return ou erreur non gérée.",
+   "questions": [
+    "flow-08",
+    "flow-09",
+    "flow-10",
+    "flow-11",
+    "flow-12",
+    "flow-b28",
+    "flow-b30"
+   ]
+  },
+  {
+   "id": "f-raise",
+   "title": "Lever une erreur avec raise",
+   "goal": "Signaler soi-même qu'une situation est anormale (âge négatif, paramètre invalide), plutôt que de renvoyer une valeur bizarre qui passerait inaperçue.",
+   "how": [
+    "`raise TypeDErreur(\"message\")` crée une erreur et la lève. L'exécution s'arrête IMMÉDIATEMENT à cet endroit, comme pour une erreur produite par Python.",
+    "L'erreur remonte la chaîne des appels : la fonction courante, puis celle qui l'a appelée, et ainsi de suite, jusqu'au premier `try` dont un `except` correspond.",
+    "Choisir un type parlant : `ValueError` pour une valeur invalide, `TypeError` pour un mauvais type. Le message explique le problème à celui qui lira l'erreur.",
+    "Dans un `except`, `raise` seul relance l'erreur qu'on vient d'attraper : on peut ainsi la noter puis la laisser remonter."
+   ],
+   "examples": [
+    {
+     "code": "def age(n):\n    if n < 0:\n        raise ValueError(\"âge négatif\")\n    return n\ntry:\n    age(-3)\nexcept ValueError as e:\n    print(e)",
+     "out": "âge négatif",
+     "note": "La fonction lève, l'appelant attrape et lit le message."
+    },
+    {
+     "code": "try:\n    try:\n        1 / 0\n    except ZeroDivisionError:\n        print(\"log\")\n        raise\nexcept ZeroDivisionError:\n    print(\"géré\")",
+     "out": "log\ngéré",
+     "note": "raise seul relance la même erreur au niveau supérieur."
+    }
+   ],
+   "pitfalls": [
+    "`return ValueError(...)` au lieu de `raise` : l'erreur est renvoyée comme une valeur ordinaire et rien ne se déclenche."
+   ],
+   "remember": "raise lève une erreur ; elle remonte les appels jusqu'au premier except correspondant.",
+   "questions": [
+    "flow-13",
+    "flow-14",
+    "flow-15",
+    "flow-b29"
+   ]
+  },
+  {
+   "id": "f-while-true",
+   "title": "while True et break",
+   "goal": "Répéter une action jusqu'à ce qu'une condition soit remplie quand le test se fait naturellement au MILIEU de la boucle (redemander une saisie tant qu'elle est invalide, par exemple).",
+   "how": [
+    "`while True:` est une boucle dont la condition est toujours vraie : elle ne s'arrête jamais d'elle-même.",
+    "La sortie se fait avec `break`, placé là où l'on sait que c'est fini. Après le `break`, l'exécution reprend juste après la boucle.",
+    "Schéma typique : 1) obtenir une valeur ; 2) si elle est valide, `break` ; 3) sinon, le tour recommence.",
+    "Le `else` d'un `while` s'exécute quand la condition devient fausse, mais PAS après un `break`. Avec `while True`, la condition ne devient jamais fausse : le `else` ne servirait à rien."
+   ],
+   "examples": [
+    {
+     "code": "saisies = iter([\"x\", \"-2\", \"7\"])\nwhile True:\n    s = next(saisies)\n    if s.isdigit():\n        break\nprint(s)",
+     "out": "7",
+     "note": "On simule trois saisies : la boucle s'arrête à la première valide."
+    },
+    {
+     "code": "n = 5\nwhile n > 0:\n    n -= 2\nelse:\n    print(\"fini\", n)",
+     "out": "fini -1",
+     "note": "Sortie normale (sans break) : le else s'exécute."
+    }
+   ],
+   "pitfalls": [
+    "Oublier le `break`, ou le placer dans une branche jamais atteinte : boucle infinie."
+   ],
+   "remember": "while True + break = boucle dont la sortie est décidée au milieu.",
+   "questions": [
+    "flow-16",
+    "flow-17",
+    "flow-18",
+    "flow-b31"
+   ]
+  },
+  {
+   "id": "f-imbrique",
+   "title": "Boucles imbriquées",
+   "goal": "Parcourir des données à deux dimensions (grille, tableau, paires d'éléments) et savoir en sortir correctement.",
+   "how": [
+    "Une boucle dans une boucle : pour CHAQUE tour de la boucle extérieure, la boucle intérieure s'exécute EN ENTIER. Le nombre total de passages est le produit des deux nombres de tours.",
+    "`break` et `continue` n'agissent que sur la boucle LA PLUS PROCHE, celle qui les contient directement.",
+    "Pour quitter les deux boucles d'un coup, la solution la plus propre est de mettre les boucles dans une fonction et d'utiliser `return`."
+   ],
+   "examples": [
+    {
+     "code": "for i in range(3):\n    for j in range(3):\n        if j == 1:\n            break\n    print(i, j)",
+     "out": "0 1\n1 1\n2 1",
+     "note": "break arrête la boucle de j ; celle de i continue."
+    },
+    {
+     "code": "compte = 0\nfor i in range(3):\n    for j in range(4):\n        compte += 1\nprint(compte)",
+     "out": "12",
+     "note": "3 × 4 passages."
+    }
+   ],
+   "pitfalls": [
+    "Croire que `break` dans la boucle intérieure arrête tout.",
+    "Réutiliser le même nom de variable (`i`) pour les deux boucles : la boucle intérieure écrase la valeur de l'extérieure."
+   ],
+   "remember": "L'intérieure fait tous ses tours à chaque tour de l'extérieure ; break ne sort que d'un niveau.",
+   "questions": [
+    "flow-19",
+    "flow-20",
+    "flow-21"
+   ]
+  },
+  {
+   "id": "f-return",
+   "title": "return dans une boucle",
+   "goal": "Écrire des fonctions de recherche qui s'arrêtent dès qu'elles ont trouvé, et ne pas confondre afficher et renvoyer.",
+   "how": [
+    "`return` termine IMMÉDIATEMENT la fonction, même au milieu d'une boucle (ou de plusieurs). La valeur indiquée est rendue au code appelant.",
+    "Usage typique : parcourir, et `return` l'élément dès qu'il correspond. Si la boucle va au bout sans rien trouver, on arrive après la boucle.",
+    "Une fonction qui se termine sans exécuter de `return` renvoie automatiquement `None`.",
+    "`print` affiche à l'écran et ne renvoie rien ; `return` rend une valeur que l'appelant peut stocker et réutiliser. Une fonction de calcul doit `return`."
+   ],
+   "examples": [
+    {
+     "code": "def premier_pair(x):\n    for n in x:\n        if n % 2 == 0:\n            return n\n    return None\nprint(premier_pair([3, 4, 6]))",
+     "out": "4",
+     "note": "On s'arrête au premier pair trouvé : 6 n'est même pas examiné."
+    },
+    {
+     "code": "def double(x):\n    print(x * 2)\nr = double(4)\nprint(r)",
+     "out": "8\nNone",
+     "note": "double affiche, mais ne renvoie rien : r vaut None."
+    }
+   ],
+   "pitfalls": [
+    "Un `return` dans la boucle alors qu'on voulait accumuler : la boucle ne fait qu'un tour.",
+    "Un `return` mal indenté (dans le `for` au lieu d'après) produit le même problème."
+   ],
+   "remember": "return quitte toute la fonction ; sans return, la fonction renvoie None.",
+   "questions": [
+    "flow-22",
+    "flow-23",
+    "flow-24"
+   ]
+  },
+  {
+   "id": "f-match",
+   "title": "match / case",
+   "goal": "Choisir une action selon la valeur ou la FORME d'une donnée (commande, code de statut, coordonnées) de façon plus lisible qu'une longue chaîne if/elif.",
+   "how": [
+    "Disponible depuis Python 3.10. `match valeur:` puis une série de `case motif:`. Les motifs sont essayés dans l'ordre ; le premier qui correspond est exécuté, et c'est le seul.",
+    "Pas de `break` à écrire : on ne « tombe » jamais dans le `case` suivant.",
+    "Un motif littéral (`\"stop\"`, `404`) correspond à cette valeur exacte. `|` combine plusieurs possibilités : `case 400 | 404:`.",
+    "`case _:` est le joker : il correspond à tout et sert de cas par défaut, à placer en dernier.",
+    "Un NOM dans un motif ne compare pas : il CAPTURE la valeur à cette position. `case (0, y):` correspond à tout couple qui commence par 0, et y reçoit le second élément.",
+    "Un `case` peut avoir une garde : `case (x, y) if x == y:`."
+   ],
+   "examples": [
+    {
+     "code": "cmd = \"stop\"\nmatch cmd:\n    case \"go\":\n        print(\"départ\")\n    case \"stop\":\n        print(\"arrêt\")\n    case _:\n        print(\"inconnu\")",
+     "out": "arrêt",
+     "note": "Un seul case s'exécute ; le joker n'est pas atteint."
+    },
+    {
+     "code": "point = (0, 5)\nmatch point:\n    case (0, 0):\n        print(\"origine\")\n    case (0, y):\n        print(\"y =\", y)",
+     "out": "y = 5",
+     "note": "y capture la valeur en 2e position."
+    }
+   ],
+   "pitfalls": [
+    "`case limite:` avec un nom de variable ne compare PAS à la valeur de `limite` : il capture tout, comme `_`.",
+    "Placer `case _` avant d'autres cas : ils ne seront jamais atteints (Python refuse même ce code)."
+   ],
+   "remember": "match essaie les case dans l'ordre ; _ = par défaut ; un nom capture, il ne compare pas.",
+   "questions": [
+    "flow-25",
+    "flow-26",
+    "flow-27",
+    "flow-b32"
+   ]
+  }
+ ]
+}

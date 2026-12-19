@@ -1,0 +1,250 @@
+{
+ "theme": "err",
+ "sections": [
+  {
+   "id": "e-lire",
+   "title": "Lire un message d'erreur",
+   "goal": "Comprendre en quelques secondes ce qui a planté et où, au lieu de relire tout le programme au hasard.",
+   "how": [
+    "Quand une erreur n'est pas gérée, Python arrête le programme et affiche un « traceback » : la liste des appels qui ont mené à l'erreur.",
+    "On le lit DE BAS EN HAUT. La dernière ligne est la plus importante : elle donne le NOM de l'erreur (son type, par exemple `ValueError`) puis un MESSAGE qui précise le problème.",
+    "Juste au-dessus, Python indique le fichier, le NUMÉRO DE LIGNE et la ligne de code en cause. C'est là qu'il faut regarder en premier.",
+    "Le nom de l'erreur indique la famille du problème : variable inconnue, mauvais type, valeur impossible, élément absent... Les sections suivantes présentent chaque famille.",
+    "Dans un `try`, `except TypeDErreur as e:` donne accès à l'erreur : `type(e).__name__` est son nom, `print(e)` affiche son message."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    int(\"abc\")\nexcept ValueError as e:\n    print(type(e).__name__, \"-\", e)",
+     "out": "ValueError - invalid literal for int() with base 10: 'abc'",
+     "note": "Nom de l'erreur, puis son message : il cite même la valeur fautive."
+    },
+    {
+     "code": "try:\n    [1, 2][5]\nexcept IndexError as e:\n    print(e)",
+     "out": "list index out of range",
+     "note": "print(e) n'affiche que le message."
+    }
+   ],
+   "pitfalls": [
+    "Lire le traceback de haut en bas et se perdre dans les lignes intermédiaires : commencer par la DERNIÈRE ligne.",
+    "Corriger la ligne indiquée alors que la cause est plus haut : par exemple une variable qui vaut `None` à cause d'une ligne précédente."
+   ],
+   "remember": "Dernière ligne = nom + message ; au-dessus = la ligne fautive. Lire de bas en haut.",
+   "questions": [
+    "err-01",
+    "err-02"
+   ]
+  },
+  {
+   "id": "e-syntaxe",
+   "title": "SyntaxError et IndentationError",
+   "goal": "Reconnaître une faute de « grammaire » Python, qui empêche le programme de démarrer.",
+   "how": [
+    "Avant d'exécuter quoi que ce soit, Python lit tout le fichier pour vérifier qu'il respecte la grammaire du langage.",
+    "S'il trouve une faute, il lève `SyntaxError` et RIEN ne s'exécute, pas même les lignes correctes situées avant la faute.",
+    "Causes fréquentes : deux-points oubliés après `if`, `for`, `while`, `def`, `else` ; parenthèse ou guillemet non fermé ; `=` (affectation) à la place de `==` (comparaison) dans un `if`.",
+    "`IndentationError` est un cas particulier de `SyntaxError` : décalage absent après une ligne qui finit par `:`, ou décalage inattendu au milieu du code.",
+    "Le numéro de ligne indiqué est celui où Python s'est rendu compte du problème, parfois la ligne SUIVANT la vraie faute (parenthèse ouverte plus haut)."
+   ],
+   "examples": [
+    {
+     "code": "if True\n    print(\"ok\")",
+     "out": "SyntaxError",
+     "note": "Deux-points manquants : rien n'est exécuté."
+    },
+    {
+     "code": "if True:\nprint(\"ok\")",
+     "out": "IndentationError",
+     "note": "Le bloc du if n'est pas indenté."
+    },
+    {
+     "code": "print(\"a\")\nprint(\"b\"",
+     "out": "SyntaxError",
+     "note": "Même la ligne 1, correcte, ne s'exécute pas : le fichier est refusé en entier."
+    }
+   ],
+   "pitfalls": [
+    "Mélanger tabulations et espaces : visuellement aligné, mais refusé. Utiliser toujours 4 espaces.",
+    "Chercher la faute uniquement sur la ligne indiquée : regarder aussi la ligne au-dessus."
+   ],
+   "remember": "SyntaxError = faute de grammaire, détectée avant l'exécution : rien ne tourne.",
+   "questions": [
+    "err-03",
+    "err-04",
+    "err-05",
+    "err-06"
+   ]
+  },
+  {
+   "id": "e-nom",
+   "title": "NameError : nom inconnu",
+   "goal": "Savoir pourquoi Python dit qu'une variable « n'est pas définie » alors qu'on pense l'avoir créée.",
+   "how": [
+    "Quand Python rencontre un nom (variable, fonction), il cherche ce qu'il désigne. S'il ne trouve rien : `NameError: name '...' is not defined`.",
+    "Cause 1 : une faute de frappe ou de CASSE. Python distingue majuscules et minuscules : `total` et `Total` sont deux noms différents.",
+    "Cause 2 : un texte écrit sans guillemets. `print(bonjour)` cherche une variable nommée bonjour.",
+    "Cause 3 : la variable est utilisée AVANT d'être affectée. Python exécute de haut en bas, il ne « regarde pas plus loin ».",
+    "Cause 4 : la variable a été créée dans une fonction et n'existe pas en dehors."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    print(Total)\nexcept NameError as e:\n    print(e)",
+     "out": "name 'Total' is not defined",
+     "note": "Le message cite le nom introuvable : le premier indice à vérifier."
+    }
+   ],
+   "pitfalls": [
+    "Oublier d'importer : `sqrt(4)` sans `from math import sqrt` lève `NameError`."
+   ],
+   "remember": "NameError = Python ne connaît pas ce nom : faute de frappe, guillemets oubliés ou ordre des lignes.",
+   "questions": [
+    "err-07",
+    "err-08",
+    "err-09"
+   ]
+  },
+  {
+   "id": "e-type",
+   "title": "TypeError ou ValueError ?",
+   "goal": "Distinguer les deux erreurs les plus fréquentes et savoir laquelle attraper.",
+   "how": [
+    "`TypeError` : l'opération ne s'applique pas à ce TYPE d'objet. Exemples : additionner une chaîne et un entier, `len` d'un entier, appeler une fonction avec le mauvais nombre d'arguments, utiliser `None` comme un nombre.",
+    "`ValueError` : le type est le bon, mais la VALEUR est impossible. Exemples : `int(\"abc\")` (une chaîne, mais pas un nombre), racine carrée de -1, dépaqueter le mauvais nombre de valeurs.",
+    "Question à se poser : « Avec une autre valeur DU MÊME TYPE, cela marcherait-il ? » Si oui → `ValueError` (`int(\"12\")` marche). Si aucune valeur de ce type ne marcherait → `TypeError` (`len` d'aucun entier).",
+    "Un message qui mentionne 'NoneType' signale presque toujours une variable qui vaut `None` par erreur, souvent le résultat d'une méthode qui modifie sur place (`sort`, `append`)."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    \"Âge : \" + 30\nexcept TypeError:\n    print(\"TypeError\")",
+     "out": "TypeError",
+     "note": "Aucune valeur entière ne peut être collée à une chaîne : TypeError."
+    },
+    {
+     "code": "try:\n    int(\"abc\")\nexcept ValueError:\n    print(\"ValueError\")",
+     "out": "ValueError",
+     "note": "int accepte les chaînes, mais pas celle-ci : ValueError."
+    },
+    {
+     "code": "import math\ntry:\n    math.sqrt(-1)\nexcept ValueError:\n    print(\"ValueError\")",
+     "out": "ValueError",
+     "note": "Un nombre (bon type), mais hors du domaine de la racine carrée."
+    }
+   ],
+   "pitfalls": [
+    "Croire qu'un argument manquant est une `ValueError` : c'est un `TypeError`.",
+    "`int(3.9)` ne lève rien : il tronque et renvoie 3."
+   ],
+   "remember": "TypeError = mauvais type (aucune valeur ne marcherait) ; ValueError = bon type, mauvaise valeur.",
+   "questions": [
+    "err-10",
+    "err-11",
+    "err-12",
+    "err-13",
+    "err-14",
+    "err-15"
+   ]
+  },
+  {
+   "id": "e-acces",
+   "title": "IndexError, KeyError, AttributeError, ZeroDivisionError",
+   "goal": "Reconnaître les erreurs d'accès : chercher quelque chose qui n'existe pas (position, clé, méthode) ou diviser par zéro.",
+   "how": [
+    "`IndexError` : POSITION inexistante dans une séquence (liste, chaîne, tuple). Les indices valides vont de 0 à len - 1.",
+    "`KeyError` : CLÉ absente d'un dictionnaire (ou élément absent pour `set.remove`). Remède : `in` pour tester, ou `get`.",
+    "`AttributeError` : ce qui suit le point (méthode ou attribut) n'existe pas pour ce type. Exemples : `append` sur un tuple, `add` sur une liste, n'importe quelle méthode sur `None`.",
+    "`ZeroDivisionError` : division (`/`, `//`) ou reste (`%`) par zéro."
+   ],
+   "examples": [
+    {
+     "code": "d = {\"Ana\": 12}\nprint(d.get(\"Léo\", \"absent\"))",
+     "out": "absent",
+     "note": "get évite KeyError en donnant une valeur de secours."
+    },
+    {
+     "code": "x = [1, 2, 3]\nprint(x[len(x) - 1])",
+     "out": "3",
+     "note": "Le dernier indice valide est len - 1."
+    },
+    {
+     "code": "try:\n    (1, 2).append(3)\nexcept AttributeError as e:\n    print(e)",
+     "out": "'tuple' object has no attribute 'append'",
+     "note": "Le message précise le type et la méthode introuvable."
+    }
+   ],
+   "pitfalls": [
+    "Erreur « à un près » : `x[len(x)]` est toujours hors limites.",
+    "Une tranche hors limites ne lève jamais d'erreur : `[1, 2][5:]` donne `[]`."
+   ],
+   "remember": "Index = position, Key = clé, Attribute = ce qui suit le point, ZeroDivision = /0.",
+   "questions": [
+    "err-16",
+    "err-17",
+    "err-18",
+    "err-19",
+    "err-20"
+   ]
+  },
+  {
+   "id": "e-autres",
+   "title": "Modules, fichiers, récursion, itérateurs",
+   "goal": "Identifier les erreurs liées à l'environnement du programme : module introuvable, fichier absent, récursion sans fin, itérateur épuisé.",
+   "how": [
+    "`ModuleNotFoundError` : `import` ne trouve pas le module (faute de frappe, module non installé). C'est une sous-catégorie de `ImportError`.",
+    "`FileNotFoundError` : le fichier à ouvrir n'existe pas à cet emplacement. Un chemin relatif part du dossier depuis lequel le programme est lancé.",
+    "`RecursionError` : une fonction s'appelle elle-même trop de fois (environ 1000), en général faute de condition d'arrêt.",
+    "`StopIteration` : `next()` sur un itérateur épuisé. Une boucle `for` l'attrape toute seule pour s'arrêter.",
+    "Toutes ces erreurs sont des « exceptions » rangées en familles : `except ImportError` attrape aussi `ModuleNotFoundError`, et `except Exception` attrape presque tout."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    import maths\nexcept ImportError as e:\n    print(type(e).__name__)",
+     "out": "ModuleNotFoundError",
+     "note": "except ImportError attrape aussi sa sous-catégorie ModuleNotFoundError."
+    },
+    {
+     "code": "it = iter([7])\nprint(next(it))",
+     "out": "7",
+     "note": "Premier appel : l'élément 7. Un second appel lèverait StopIteration."
+    }
+   ],
+   "pitfalls": [
+    "Nommer son propre fichier `math.py` ou `random.py` : il masque le module standard."
+   ],
+   "remember": "Module introuvable, fichier introuvable, récursion sans fin, itérateur vide : chacun a son erreur.",
+   "questions": [
+    "err-21",
+    "err-22",
+    "err-23",
+    "err-24"
+   ]
+  },
+  {
+   "id": "e-attraper",
+   "title": "Attraper la bonne erreur",
+   "goal": "Choisir le bon type dans `except` pour gérer exactement l'erreur prévue, et laisser les autres signaler leurs vrais problèmes.",
+   "how": [
+    "`except TypeDErreur:` n'attrape QUE ce type (et ses sous-catégories). Une erreur d'un autre type traverse le `except` et arrête le programme.",
+    "Il faut donc savoir quelle erreur une opération peut lever : c'est l'intérêt de connaître les familles vues dans ce thème.",
+    "`SyntaxError` ne peut pas être attrapé par le `try` du même fichier : le fichier est refusé avant même que le `try` ne s'exécute.",
+    "Le fonctionnement détaillé de `try`, `except`, `else` et `finally` est dans le thème « Contrôle du flux avancé »."
+   ],
+   "examples": [
+    {
+     "code": "try:\n    int(\"12a\")\nexcept ValueError:\n    print(\"pas un nombre\")",
+     "out": "pas un nombre",
+     "note": "Le bon type d'erreur : elle est attrapée."
+    }
+   ],
+   "pitfalls": [
+    "Un `except:` sans type attrape tout, même les fautes de frappe (`NameError`), qui sont alors cachées."
+   ],
+   "remember": "except attrape un type précis : viser l'erreur prévue, pas toutes.",
+   "questions": [
+    "err-b25",
+    "err-b26",
+    "err-b27",
+    "err-b28",
+    "err-b29"
+   ]
+  }
+ ]
+}

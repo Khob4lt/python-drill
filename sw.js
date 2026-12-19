@@ -1,12 +1,14 @@
 // Service worker : met l'appli en cache pour qu'elle marche sans réseau.
 // À chaque modification de fichier, incrémenter VERSION pour que le téléphone recharge tout.
-const VERSION = "v7";
+const VERSION = "v8";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "engine.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png",
   "questions/index.json", "questions/str.json", "questions/list.json",
   "questions/dict.json", "questions/set.json", "questions/loop.json",
+  "questions/err.json", "questions/flow.json",
   "lessons/str.json", "lessons/list.json", "lessons/dict.json", "lessons/set.json", "lessons/loop.json",
+  "lessons/err.json", "lessons/flow.json",
 ];
 
 self.addEventListener("install", (e) => {
