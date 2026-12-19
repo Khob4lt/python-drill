@@ -12,6 +12,9 @@
     "Le nom de l'erreur indique la famille du problème : variable inconnue, mauvais type, valeur impossible, élément absent... Les sections suivantes présentent chaque famille.",
     "Dans un `try`, `except TypeDErreur as e:` donne accès à l'erreur : `type(e).__name__` est son nom, `print(e)` affiche son message."
    ],
+   "reminders": [
+    "`int(x)` convertit x en entier : `int(\"12\")` donne 12. Si le texte ne représente pas un nombre, `ValueError`."
+   ],
    "examples": [
     {
      "code": "try:\n    int(\"abc\")\nexcept ValueError as e:\n    print(type(e).__name__, \"-\", e)",
@@ -112,6 +115,9 @@
     "Question à se poser : « Avec une autre valeur DU MÊME TYPE, cela marcherait-il ? » Si oui → `ValueError` (`int(\"12\")` marche). Si aucune valeur de ce type ne marcherait → `TypeError` (`len` d'aucun entier).",
     "Un message qui mentionne 'NoneType' signale presque toujours une variable qui vaut `None` par erreur, souvent le résultat d'une méthode qui modifie sur place (`sort`, `append`)."
    ],
+   "reminders": [
+    "`math.sqrt(x)` (après `import math`) calcule la racine carrée de x."
+   ],
    "examples": [
     {
      "code": "try:\n    \"Âge : \" + 30\nexcept TypeError:\n    print(\"TypeError\")",
@@ -152,6 +158,9 @@
     "`KeyError` : CLÉ absente d'un dictionnaire (ou élément absent pour `set.remove`). Remède : `in` pour tester, ou `get`.",
     "`AttributeError` : ce qui suit le point (méthode ou attribut) n'existe pas pour ce type. Exemples : `append` sur un tuple, `add` sur une liste, n'importe quelle méthode sur `None`.",
     "`ZeroDivisionError` : division (`/`, `//`) ou reste (`%`) par zéro."
+   ],
+   "reminders": [
+    "`liste.sort()` trie la liste sur place et renvoie `None`."
    ],
    "examples": [
     {
@@ -194,6 +203,10 @@
     "`StopIteration` : `next()` sur un itérateur épuisé. Une boucle `for` l'attrape toute seule pour s'arrêter.",
     "Toutes ces erreurs sont des « exceptions » rangées en familles : `except ImportError` attrape aussi `ModuleNotFoundError`, et `except Exception` attrape presque tout."
    ],
+   "reminders": [
+    "`open(chemin)` ouvre un fichier (en lecture par défaut).",
+    "`iter(x)` crée un itérateur sur x ; chaque `next(it)` en tire l'élément suivant."
+   ],
    "examples": [
     {
      "code": "try:\n    import maths\nexcept ImportError as e:\n    print(type(e).__name__)",
@@ -226,6 +239,10 @@
     "Il faut donc savoir quelle erreur une opération peut lever : c'est l'intérêt de connaître les familles vues dans ce thème.",
     "`SyntaxError` ne peut pas être attrapé par le `try` du même fichier : le fichier est refusé avant même que le `try` ne s'exécute.",
     "Le fonctionnement détaillé de `try`, `except`, `else` et `finally` est dans le thème « Contrôle du flux avancé »."
+   ],
+   "reminders": [
+    "`int(x)` convertit x en entier : `int(\"12\")` donne 12. Si le texte ne représente pas un nombre, `ValueError`.",
+    "`s.upper()` renvoie la chaîne s en majuscules."
    ],
    "examples": [
     {

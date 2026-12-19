@@ -13,6 +13,10 @@
     "Comme les clés de dictionnaire, les éléments doivent être hachables (immuables) : pas de liste dans un ensemble.",
     "`x in s` est quasi instantané, même sur un million d'éléments, alors que `x in liste` doit parcourir la liste."
    ],
+   "reminders": [
+    "`type(x)` donne le type de x, et `type(x).__name__` le nom de ce type sous forme de texte : `'int'`, `'tuple'`, `'dict'`...",
+    "`list(x)` et `tuple(x)` convertissent x en liste ou en tuple, doublons compris."
+   ],
    "examples": [
     {
      "code": "print({1, 1, 2})",
@@ -61,6 +65,11 @@
     "`remove(x)` retire x, et lève `KeyError` si x est absent. À utiliser quand l'absence est anormale.",
     "`discard(x)` retire x s'il est présent, et ne fait rien sinon. À utiliser quand on veut juste « s'assurer que x n'y est plus ».",
     "Comme les listes, un ensemble est modifiable : ces méthodes agissent sur place et renvoient `None`."
+   ],
+   "reminders": [
+    "`len(x)` renvoie le nombre d'éléments de x : caractères d'une chaîne, éléments d'une liste, paires d'un dictionnaire.",
+    "`insert` (listes) n'existe pas sur un ensemble, qui n'a pas de positions.",
+    "`s.pop()` retire et renvoie un élément quelconque de l'ensemble ; contrairement à celui des listes, il ne prend pas d'argument."
    ],
    "examples": [
     {
@@ -146,6 +155,10 @@
     "Étant immuable, un tuple est hachable : il peut servir de clé de dictionnaire ou d'élément d'ensemble.",
     "L'immuabilité est SUPERFICIELLE : le tuple ne peut pas changer QUELS objets il contient, mais si l'un d'eux est une liste, cette liste peut être modifiée.",
     "`return 1, 2` renvoie en réalité un seul objet : le tuple `(1, 2)`."
+   ],
+   "reminders": [
+    "`type(x)` donne le type de x, et `type(x).__name__` le nom de ce type sous forme de texte : `'int'`, `'tuple'`, `'dict'`...",
+    "`liste.append(v)` ajoute v à la fin d'une liste, sur place."
    ],
    "examples": [
     {

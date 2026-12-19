@@ -51,6 +51,10 @@
     "`pop()` retire le dernier élément ET le renvoie (on peut le récupérer). `pop(i)` fait de même pour l'indice i. `remove(v)` retire la première occurrence de la VALEUR v.",
     "`index(v)` renvoie la position de v, ou lève `ValueError` si v est absent. Les listes n'ont pas de méthode `find`."
    ],
+   "reminders": [
+    "`len(x)` renvoie le nombre d'éléments de x : caractères d'une chaîne, éléments d'une liste, paires d'un dictionnaire.",
+    "`add` (ensembles) et `update` (dictionnaires) n'existent pas sur une liste."
+   ],
    "examples": [
     {
      "code": "x = [1, 2, 3]\nx.append([4, 5])\nprint(x)",
@@ -106,6 +110,9 @@
     "`reverse=True` trie dans l'ordre décroissant.",
     "`key=fonction` indique SUR QUOI comparer : Python appelle la fonction sur chaque élément et compare les résultats, mais renvoie les éléments d'origine. `key=len` trie par longueur, `key=str.lower` ignore la casse.",
     "`max`, `min`, `sum`, `len` sont des fonctions qui parcourent la liste et renvoient une seule valeur. `max` et `min` acceptent aussi `key=`."
+   ],
+   "reminders": [
+    "`list(x)` crée une liste à partir de x : une copie, sans tri. `set(x)` crée un ensemble : sans doublon, affiché avec des accolades."
    ],
    "examples": [
     {
@@ -164,6 +171,9 @@
     "Pour obtenir une vraie copie indépendante : `a.copy()`, `a[:]` ou `list(a)`. On a alors deux listes distinctes.",
     "`==` compare le CONTENU (mêmes éléments ?). `is` compare l'IDENTITÉ (même objet en mémoire ?). Deux copies sont `==` mais pas `is`.",
     "Ces copies sont SUPERFICIELLES : seule la liste extérieure est dupliquée. Si elle contient d'autres listes, ces sous-listes restent partagées. Pour tout dupliquer : `copy.deepcopy(a)`."
+   ],
+   "reminders": [
+    "`liste.append(v)` ajoute v à la fin d'une liste, sur place."
    ],
    "examples": [
     {
@@ -229,6 +239,9 @@
     "La partie `if` est facultative ; sans elle, tous les éléments sont gardés (on fait seulement une transformation).",
     "La condition est évaluée selon la « vérité » Python : un nombre non nul est vrai, 0 est faux. Donc `if x % 2` garde les nombres dont le reste par 2 n'est pas 0, c'est-à-dire les impairs."
    ],
+   "reminders": [
+    "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1."
+   ],
    "examples": [
     {
      "code": "print([x * 2 for x in range(3)])",
@@ -260,6 +273,10 @@
     "`enumerate(it)` fournit des couples (indice, valeur). Usage typique : `for i, v in enumerate(x):` au lieu de `for i in range(len(x)):`. `start=1` fait commencer la numérotation à 1.",
     "`map(f, it)` appelle f sur chaque élément. Très utile avant `join`, qui exige des chaînes : `map(str, nombres)`.",
     "Ces trois fonctions renvoient des ITÉRATEURS paresseux : ils produisent les valeurs à la demande, une seule fois. Pour les voir, on les convertit avec `list(...)`."
+   ],
+   "reminders": [
+    "`filter(f, x)` garde les éléments pour lesquels f renvoie vrai, sans les transformer.",
+    "`sorted(x)` renvoie une nouvelle liste triée (voir « Trier, inverser, chercher le max »)."
    ],
    "examples": [
     {

@@ -12,6 +12,11 @@
     "Avec un pas négatif, on compte à rebours : il faut alors début > fin.",
     "`range` est paresseux : il ne crée pas de liste, il calcule chaque nombre au moment où la boucle le demande. Pour voir son contenu, `list(range(...))`."
    ],
+   "reminders": [
+    "`sum(x)` additionne tous les éléments de x.",
+    "`len(x)` renvoie le nombre d'éléments de x : caractères d'une chaîne, éléments d'une liste, paires d'un dictionnaire.",
+    "`enumerate(x)` produit des couples (indice, valeur) : (0, premier élément), (1, deuxième)..."
+   ],
    "examples": [
     {
      "code": "print(list(range(4)))",
@@ -55,6 +60,9 @@
     "`continue` abandonne le tour en cours et passe directement au tour suivant ; le reste du corps de boucle est sauté.",
     "Un bloc `else` placé après un `for` ou un `while` s'exécute quand la boucle se termine NORMALEMENT (itérable épuisé ou condition fausse), et PAS si elle a été interrompue par `break`.",
     "Usage typique du `else` : une recherche. On `break` quand on trouve ; le `else` traite le cas « pas trouvé », sans variable drapeau."
+   ],
+   "reminders": [
+    "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1."
    ],
    "examples": [
     {
@@ -138,6 +146,10 @@
     "Les comparaisons s'enchaînent : `1 < x < 3` signifie `1 < x and x < 3`.",
     "`==` compare les valeurs, `is` teste s'il s'agit du même objet. On réserve `is` à `None` : `if x is None:`.",
     "`any(it)` est vrai si AU MOINS un élément est vrai ; `all(it)` si TOUS le sont (et `all([])` vaut True)."
+   ],
+   "reminders": [
+    "`bool(x)` convertit x en `True` ou `False`, selon les règles de vérité expliquées ci-dessous.",
+    "`sum(x)` additionne tous les éléments de x. `max(x)` renvoie le plus grand. Ces deux fonctions renvoient des nombres, pas des booléens."
    ],
    "examples": [
     {
@@ -261,6 +273,9 @@
     "Si on supprime l'élément courant, tous les suivants reculent d'une case. Au tour suivant, le compteur avance quand même : l'élément qui vient de reculer à la position courante n'est jamais examiné.",
     "Remède 1 : parcourir une COPIE (`for n in x[:]`) et supprimer dans l'original. La copie ne bouge pas, donc rien n'est sauté.",
     "Remède 2 (préféré) : ne pas supprimer, mais construire une nouvelle liste avec ce qu'on garde : `[n for n in x if n != 0]`."
+   ],
+   "reminders": [
+    "`liste.remove(v)` retire la première occurrence de la VALEUR v."
    ],
    "examples": [
     {

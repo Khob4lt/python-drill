@@ -40,8 +40,20 @@ const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 function shuffled(a) { return a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
 
 // ---------- accueil ----------
+// Thèmes abordés : cours ouvert, ou au moins une question déjà répondue.
+function seenThemes() {
+  const seen = new Set(save.opened || []);
+  themes.forEach((t) => { if (t.questions.some((q) => save.cards[q.id])) seen.add(t.theme); });
+  return themes.filter((t) => seen.has(t.theme));
+}
+function markOpened(name) {
+  save.opened = save.opened || [];
+  if (!save.opened.includes(name)) { save.opened.push(name); persist(); }
+}
+
 function home() {
   const now = Date.now();
+  const seen = seenThemes();
   const total = Object.keys(byId).length;
   const rows = themes.map((t) => {
     const m = t.questions.reduce((s, q) => s + Engine.mastery(save.cards[q.id], now), 0) / t.questions.length;
@@ -52,9 +64,12 @@ function home() {
   app.innerHTML = `
     <h1>Python Drill</h1>
     <p class="sub">${total} questions · série : ${streak()} jour(s)</p>
-    <button class="btn" id="quick">Séance rapide (${SESSION_SIZE})</button>
+    ${seen.length
+      ? `<button class="btn" id="quick">Séance rapide (${SESSION_SIZE})</button>
+         <p class="center">sur les thèmes abordés : ${seen.length}/${themes.length}</p>`
+      : '<p class="center">Commence par un thème : la séance rapide portera ensuite sur les thèmes abordés.</p>'}
     <p class="prompt">Ou un thème :</p>${rows}`;
-  document.getElementById("quick").onclick = () => start(Object.keys(byId));
+  if (seen.length) document.getElementById("quick").onclick = () => start(seen.flatMap((t) => t.questions.map((q) => q.id)));
   app.querySelectorAll(".theme").forEach((b) => {
     b.onclick = () => themePage(b.dataset.theme);
   });
@@ -62,6 +77,7 @@ function home() {
 
 // ---------- page d'un thème ----------
 function themePage(name) {
+  markOpened(name);
   const t = themes.find((x) => x.theme === name);
   const secs = lessons[name] || [];
   app.innerHTML = `
@@ -86,6 +102,7 @@ function sectionHTML(sec) {
   return `<section id="sec-${sec.id}"><h2>${esc(sec.title)}</h2>
     ${block("goal", "🎯 À quoi ça sert", `<p>${rich(sec.goal)}</p>`)}
     ${block("how", "⚙️ Comment ça marche", sec.how.map((t) => `<p>${rich(t)}</p>`).join(""))}
+    ${sec.reminders ? block("remind", "🔁 Rappels", `<ul>${sec.reminders.map((t) => `<li>${rich(t)}</li>`).join("")}</ul>`) : ""}
     ${block("ex", "💡 Exemples commentés", exs)}
     ${traps ? block("trap", "⚠️ Pièges", `<ul>${traps}</ul>`) : ""}
     ${block("keep", "📌 À retenir", `<p>${rich(sec.remember)}</p>`)}</section>`;
@@ -179,7 +196,7 @@ function finish(s) {
     <p class="center">réussies du premier coup · série : ${streak()} jour(s)</p>
     <button class="btn" id="again">Une autre séance</button>
     <button class="btn ghost" id="home">Accueil</button>`;
-  document.getElementById("again").onclick = () => start(Object.keys(byId));
+  document.getElementById("again").onclick = () => start(seenThemes().flatMap((t) => t.questions.map((q) => q.id)));
   document.getElementById("home").onclick = home;
 }
 

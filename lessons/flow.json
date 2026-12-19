@@ -13,6 +13,10 @@
     "Un `except` attrape aussi les sous-catégories de son type. `Exception` est la famille de presque toutes les erreurs : la placer en dernier.",
     "`except ValueError as e:` donne accès à l'erreur : `print(e)` pour son message."
    ],
+   "reminders": [
+    "`int(x)` convertit x en entier : `int(\"12\")` donne 12. Si le texte ne représente pas un nombre, `ValueError`.",
+    "`type(x)` donne le type de x, et `type(x).__name__` le nom de ce type sous forme de texte : `'int'`, `'tuple'`, `'dict'`..."
+   ],
    "examples": [
     {
      "code": "try:\n    x = int(\"a\")\n    print(\"A\")\nexcept ValueError:\n    print(\"B\")\nprint(\"C\")",
@@ -56,6 +60,9 @@
     "Intérêt du `else` : garder dans le `try` uniquement la ligne qui peut échouer, et mettre la suite dans `else`, où ses propres erreurs ne seront pas attrapées par erreur.",
     "`finally` s'exécute TOUJOURS : après le `try` réussi, après un `except`, et même quand l'erreur n'est pas gérée ou qu'un `return` quitte la fonction.",
     "`finally` ne supprime pas une erreur non gérée : il s'exécute, puis l'erreur reprend sa remontée."
+   ],
+   "reminders": [
+    "`int(x)` convertit x en entier : `int(\"12\")` donne 12. Si le texte ne représente pas un nombre, `ValueError`."
    ],
    "examples": [
     {
@@ -132,6 +139,10 @@
     "Schéma typique : 1) obtenir une valeur ; 2) si elle est valide, `break` ; 3) sinon, le tour recommence.",
     "Le `else` d'un `while` s'exécute quand la condition devient fausse, mais PAS après un `break`. Avec `while True`, la condition ne devient jamais fausse : le `else` ne servirait à rien."
    ],
+   "reminders": [
+    "`iter(liste)` crée un itérateur ; chaque `next(it)` renvoie l'élément suivant. Ici, il simule des saisies successives de l'utilisateur.",
+    "`s.isdigit()` renvoie `True` si la chaîne n'est faite que de chiffres (un signe `-` la rend fausse)."
+   ],
    "examples": [
     {
      "code": "saisies = iter([\"x\", \"-2\", \"7\"])\nwhile True:\n    s = next(saisies)\n    if s.isdigit():\n        break\nprint(s)",
@@ -163,6 +174,10 @@
     "Une boucle dans une boucle : pour CHAQUE tour de la boucle extérieure, la boucle intérieure s'exécute EN ENTIER. Le nombre total de passages est le produit des deux nombres de tours.",
     "`break` et `continue` n'agissent que sur la boucle LA PLUS PROCHE, celle qui les contient directement.",
     "Pour quitter les deux boucles d'un coup, la solution la plus propre est de mettre les boucles dans une fonction et d'utiliser `return`."
+   ],
+   "reminders": [
+    "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1.",
+    "`enumerate(x)` produit des couples (indice, valeur) : (0, premier élément), (1, deuxième)..."
    ],
    "examples": [
     {
@@ -196,6 +211,9 @@
     "Usage typique : parcourir, et `return` l'élément dès qu'il correspond. Si la boucle va au bout sans rien trouver, on arrive après la boucle.",
     "Une fonction qui se termine sans exécuter de `return` renvoie automatiquement `None`.",
     "`print` affiche à l'écran et ne renvoie rien ; `return` rend une valeur que l'appelant peut stocker et réutiliser. Une fonction de calcul doit `return`."
+   ],
+   "reminders": [
+    "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1."
    ],
    "examples": [
     {

@@ -88,6 +88,12 @@
     "`strip()` retire les blancs aux deux extrémités (jamais au milieu). `lstrip()` à gauche seulement, `rstrip()` à droite seulement.",
     "`join` fait l'inverse de `split` : il colle les éléments d'une liste de chaînes. Il s'appelle sur le SÉPARATEUR : `\",\".join(liste)`. Le séparateur est placé ENTRE les éléments, pas après le dernier."
    ],
+   "reminders": [
+    "`len(x)` renvoie le nombre d'éléments de x : caractères d'une chaîne, éléments d'une liste, paires d'un dictionnaire.",
+    "`s.partition(sep)` coupe UNE seule fois et renvoie un tuple de 3 éléments : (avant, séparateur, après).",
+    "`s.format(...)` remplit les `{}` d'une chaîne (l'ancêtre des f-strings) ; sans `{}`, il renvoie la chaîne telle quelle.",
+    "`add` n'existe pas sur les chaînes : c'est la méthode d'ajout des ensembles."
+   ],
    "examples": [
     {
      "code": "print(\"a,b,c\".split(\",\"))",
@@ -192,6 +198,9 @@
     "`title()` met une majuscule au début de CHAQUE mot ; `capitalize()` seulement à la première lettre de la chaîne (et passe le reste en minuscules).",
     "Comparer deux chaînes avec `<` ou `>` se fait caractère par caractère, de gauche à droite, comme dans un dictionnaire. Dès que deux caractères diffèrent, c'est leur code numérique (Unicode) qui décide.",
     "Dans ce codage, toutes les majuscules (A=65 ... Z=90) passent AVANT toutes les minuscules (a=97 ... z=122). D'où `\"B\" < \"a\"` vrai, et des tris où les mots en majuscule arrivent en tête."
+   ],
+   "reminders": [
+    "`s.swapcase()` inverse la casse de chaque lettre : les majuscules deviennent minuscules et inversement."
    ],
    "examples": [
     {

@@ -58,6 +58,10 @@
     "`d.setdefault(clé, défaut)` : si la clé existe, renvoie sa valeur ; sinon, AJOUTE la clé avec `défaut` puis le renvoie. Utile pour regrouper : `d.setdefault(k, []).append(v)`.",
     "Pour compter, le motif classique est `d[x] = d.get(x, 0) + 1`. `collections.Counter` le fait tout seul : c'est un dictionnaire spécialisé qui renvoie 0 pour une clé absente au lieu de lever `KeyError`."
    ],
+   "reminders": [
+    "`index` et `find` sont des méthodes de séquences (listes, chaînes) : un dictionnaire ne les possède pas.",
+    "`d.update(autre)` ajoute ou écrase les paires de `autre` (voir « Fusionner et partager »)."
+   ],
    "examples": [
     {
      "code": "d = {\"a\": 1}\nprint(d.get(\"z\"), d.get(\"z\", 0))",
@@ -104,6 +108,9 @@
     "`d.update(autre)` parcourt `autre` et applique `d[clé] = valeur` pour chaque paire : les nouvelles clés sont ajoutées, les clés existantes sont ÉCRASÉES par la nouvelle valeur.",
     "Comme pour les listes, une variable est une étiquette : `e = d` crée un second nom pour le MÊME dictionnaire. Toute modification via e se voit via d.",
     "`d.copy()` (ou `dict(d)`) crée un nouveau dictionnaire indépendant. La copie est superficielle : si une valeur est une liste, cette liste reste partagée."
+   ],
+   "reminders": [
+    "`append`, `extend` (listes) et `add` (ensembles) n'existent pas sur un dictionnaire : on ajoute avec `d[clé] = v` ou `update`."
    ],
    "examples": [
     {
@@ -182,6 +189,12 @@
     "`dict(zip(clés, valeurs))` construit un dictionnaire en appariant deux séquences.",
     "Les fonctions qui parcourent un dictionnaire (`sorted`, `max`, `min`, `list`) travaillent sur les CLÉS. Pour comparer selon les valeurs, on passe `key=d.get` : la clé renvoyée est celle dont la valeur est la plus grande (ou la plus petite).",
     "Pendant une boucle sur d, on peut modifier les VALEURS, mais pas ajouter ni supprimer de CLÉS : `RuntimeError`. Boucler sur `list(d)` (une copie des clés) si nécessaire."
+   ],
+   "reminders": [
+    "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1.",
+    "`d.copy()` renvoie une copie du dictionnaire.",
+    "`enumerate(x)` produit des couples (indice, valeur) : (0, premier élément), (1, deuxième)...",
+    "`map(f, x)` applique la fonction f à chaque élément de x."
    ],
    "examples": [
     {

@@ -8,7 +8,12 @@
 
 Usage : python3 tools/verify.py
 """
+import ast
+import builtins
+import collections
 import contextlib
+import math
+import re
 import io
 import json
 import sys
@@ -62,7 +67,29 @@ def check(q: dict) -> list[str]:
     return errors
 
 
-def check_lessons(theme_file: str, qids: set[str]) -> int:
+# Noms réels de Python (pour ignorer les fonctions de l'utilisateur et les noms inventés des mauvais choix)
+REAL = set(dir(builtins)) | set(dir(math)) | {"__name__"}
+for _t in (str, list, dict, set, tuple, int, collections.Counter, type(iter([]))):
+    REAL |= set(dir(_t))
+
+
+def called_names(code: str) -> set[str]:
+    """Fonctions et méthodes réelles de Python utilisées dans le code (hors print et exceptions)."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return set()
+    defined = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
+            out.add(n.func.id)
+        elif isinstance(n, ast.Attribute):
+            out.add(n.attr)
+    return {x for x in out - defined - {"print"} if x in REAL and not x.endswith(("Error", "Exception"))}
+
+
+def check_lessons(theme_file: str, qids: set[str], questions: dict | None = None) -> int:
     """Vérifie les exemples du cours (code exécuté, sortie exacte) et la couverture des questions."""
     path = ROOT.parent / "lessons" / theme_file
     if not path.exists():
@@ -87,6 +114,18 @@ def check_lessons(theme_file: str, qids: set[str]) -> int:
             if qid not in qids:
                 print(f"[{sec['id']}] question inconnue : {qid}")
                 bad += 1
+        # une question ne doit utiliser que des fonctions expliquées dans sa section (bloc Rappels compris)
+        text = " ".join([sec.get("goal", ""), *sec.get("how", []), *sec.get("reminders", []),
+                         *sec.get("pitfalls", []), sec.get("remember", "")] + [e.get("note", "") for e in sec["examples"]])
+        for qid in sec["questions"]:
+            q = (questions or {}).get(qid)
+            if not q:
+                continue
+            codes = [q["code"]] + ([q["code"].replace("___", c) for c in q["choices"]] if q["type"] == "blank" else [])
+            for name in sorted(set().union(*map(called_names, codes))):
+                if not re.search(r"`[^`]*\b%s\b[^`]*`" % re.escape(name), text):
+                    print(f"[{sec['id']}] {qid} utilise `{name}`, jamais expliqué dans cette section (ajouter un rappel)")
+                    bad += 1
         covered += sec["questions"]
     for qid in qids - set(covered):
         print(f"[{theme_file}] question sans section de cours : {qid}")
@@ -120,7 +159,7 @@ def main() -> int:
     ids = set()
     for name in json.loads((ROOT / "index.json").read_text()):
         data = json.loads((ROOT / name).read_text())
-        bad += check_lessons(name, {q["id"] for q in data["questions"]})
+        bad += check_lessons(name, {q["id"] for q in data["questions"]}, {q["id"]: q for q in data["questions"]})
         for q in data["questions"]:
             total += 1
             if q["id"] in ids:
