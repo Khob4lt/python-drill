@@ -158,7 +158,9 @@ function answer(s, q, order, picked) {
   const requeued = !good && !s.retried.has(q.id);
   if (requeued) { s.retried.add(q.id); s.queue.push(q.id); } else s.done++;
   document.getElementById("after").innerHTML = `
-    <div class="why ${good ? "ok" : "ko"}"><b>${good ? "Juste." : "Faux."}</b> ${esc(q.why)}</div>
+    <div class="why ${good ? "ok" : "ko"}">
+      <p><b>${good ? "Juste." : "Faux."}</b>${good ? "" : ` Bonne réponse : <code>${esc(q.choices[q.answer])}</code>`}</p>
+      ${q.why.split("\n").map((t) => `<p>${rich(t)}</p>`).join("")}</div>
     ${sectionOf[q.id] ? '<button class="btn ghost" id="lesson">📖 Revoir le cours</button>' : ""}
     <button class="btn" id="next">Suivant</button>`;
   if (sectionOf[q.id]) document.getElementById("lesson").onclick = () => openSheet(q.id);

@@ -54,3 +54,4 @@ h3 { font-size: 14px; margin: 0 0 6px; color: var(--dim); text-transform: upperc
 .blk.keep p { margin: 0; font-weight: 600; }
 .blk.trap li::marker { color: var(--ko); }
 .note { margin: -8px 0 16px; color: var(--dim); font-size: 15px; }
+.why p { margin: 0 0 8px; line-height: 1.5; } .why p:last-child { margin-bottom: 0; }

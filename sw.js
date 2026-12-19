@@ -1,6 +1,6 @@
 // Service worker : met l'appli en cache pour qu'elle marche sans réseau.
 // À chaque modification de fichier, incrémenter VERSION pour que le téléphone recharge tout.
-const VERSION = "v6";
+const VERSION = "v7";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "engine.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png",
