@@ -2,6 +2,35 @@
  "theme": "flow",
  "sections": [
   {
+   "id": "f-intro",
+   "title": "Le flux d'exécution et les fonctions",
+   "goal": "Savoir dans quel ORDRE Python exécute les instructions, et comment les mots-clés de contrôle modifient cet ordre ; c'est la clé pour prévoir ce qu'affiche un programme.",
+   "how": [
+    "Le flux d'exécution est l'ordre dans lequel les instructions sont exécutées : normalement de haut en bas, une fois chacune.",
+    "Les mots-clés de contrôle le détournent : `if` et `match` CHOISISSENT un chemin ; `for` et `while` RÉPÈTENT ; `break`, `continue` et `return` SAUTENT ; `try`, `except` et `raise` DÉROUTENT en cas d'erreur.",
+    "Une FONCTION est un bloc de code nommé et réutilisable. `def nom(paramètres):` la définit (rien ne s'exécute encore) ; `nom(valeurs)` l'APPELLE : le flux saute dans la fonction, puis revient à l'endroit de l'appel.",
+    "`return valeur` termine la fonction et renvoie la valeur à l'endroit de l'appel. Sans `return`, la fonction renvoie `None`.",
+    "Méthode pour prévoir un résultat : suivre le code à la main, ligne par ligne, en notant la valeur de chaque variable après chaque étape (tableau de traçage)."
+   ],
+   "examples": [
+    {
+     "code": "def signe(x):\n    if x < 0:\n        return \"négatif\"\n    return \"positif\"\nprint(signe(-2), signe(3))",
+     "out": "négatif positif",
+     "note": "Deux appels : le flux entre dans la fonction et revient avec une valeur."
+    },
+    {
+     "code": "total = 0\nfor n in [4, 1, 3]:\n    total += n\n    print(n, total)",
+     "out": "4 4\n1 5\n3 8",
+     "note": "Tableau de traçage : une ligne par tour, avec n et total."
+    }
+   ],
+   "pitfalls": [
+    "Croire qu'une fonction s'exécute quand on la définit : il faut l'appeler."
+   ],
+   "remember": "Le flux va de haut en bas ; if/match choisissent, for/while répètent, break/continue/return sautent, try/raise déroutent.",
+   "questions": []
+  },
+  {
    "id": "f-try",
    "title": "try / except : gérer une erreur",
    "goal": "Empêcher qu'une erreur prévisible (saisie invalide, fichier absent, division par zéro) arrête tout le programme, et réagir proprement à la place.",

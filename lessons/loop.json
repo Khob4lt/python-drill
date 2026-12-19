@@ -2,6 +2,40 @@
  "theme": "loop",
  "sections": [
   {
+   "id": "lp-intro",
+   "title": "Boucles et conditions : à quoi ça sert ?",
+   "goal": "Sortir du déroulement « une ligne après l'autre, une seule fois » : CHOISIR quelles lignes exécuter (conditions) et RÉPÉTER des lignes (boucles).",
+   "how": [
+    "Par défaut, Python exécute les instructions de haut en bas, chacune une seule fois.",
+    "Une CONDITION (`if`) exécute un bloc seulement si une expression est vraie ; `elif` et `else` proposent d'autres chemins.",
+    "Une BOUCLE répète un bloc. `for` parcourt une collection élément par élément (le nombre de tours est connu d'avance). `while` répète tant qu'une condition reste vraie (le nombre de tours dépend de ce qui se passe).",
+    "Un BLOC est l'ensemble des lignes décalées de 4 espaces sous une ligne qui finit par `:`. Le bloc se termine quand le décalage s'arrête.",
+    "`for x in collection:` : à chaque tour, x prend l'élément suivant. Cela marche sur une liste, une chaîne (caractère par caractère), un dictionnaire (ses clés), un `range`..."
+   ],
+   "examples": [
+    {
+     "code": "for lettre in \"abc\":\n    print(lettre)",
+     "out": "a\nb\nc",
+     "note": "Un tour par caractère : lettre vaut a, puis b, puis c."
+    },
+    {
+     "code": "n = 7\nif n > 5:\n    print(\"grand\")\nprint(\"fin\")",
+     "out": "grand\nfin",
+     "note": "\"fin\" n'est plus indenté : il est hors du if, donc toujours exécuté."
+    },
+    {
+     "code": "n = 1\nwhile n < 10:\n    n = n * 2\nprint(n)",
+     "out": "16",
+     "note": "1 → 2 → 4 → 8 → 16 : on ne savait pas d'avance combien de tours."
+    }
+   ],
+   "pitfalls": [
+    "Oublier les deux-points ou l'indentation : `SyntaxError` ou `IndentationError`."
+   ],
+   "remember": "if choisit, for parcourt, while répète tant que ; un bloc = lignes indentées sous un « : ».",
+   "questions": []
+  },
+  {
    "id": "lp-range",
    "title": "range",
    "goal": "Répéter une action un nombre précis de fois, ou générer une suite de nombres régulière (0 à 9, de 2 en 2, compte à rebours).",
@@ -11,6 +45,16 @@
     "Comme pour les tranches, la fin est TOUJOURS EXCLUE. Le nombre de valeurs de `range(a, b)` est `b - a`.",
     "Avec un pas négatif, on compte à rebours : il faut alors début > fin.",
     "`range` est paresseux : il ne crée pas de liste, il calcule chaque nombre au moment où la boucle le demande. Pour voir son contenu, `list(range(...))`."
+   ],
+   "api": [
+    {
+     "sig": "range(début, fin, pas)",
+     "does": "Produit une suite d'entiers.",
+     "takes": "1 à 3 entiers : `range(fin)`, `range(début, fin)` ou `range(début, fin, pas)`. La fin est exclue.",
+     "returns": "un objet `range` (paresseux) ; `list(...)` pour voir les valeurs.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si un argument n'est pas entier ; `ValueError` si le pas vaut 0."
+    }
    ],
    "reminders": [
     "`sum(x)` additionne tous les éléments de x.",
@@ -146,6 +190,29 @@
     "Les comparaisons s'enchaînent : `1 < x < 3` signifie `1 < x and x < 3`.",
     "`==` compare les valeurs, `is` teste s'il s'agit du même objet. On réserve `is` à `None` : `if x is None:`.",
     "`any(it)` est vrai si AU MOINS un élément est vrai ; `all(it)` si TOUS le sont (et `all([])` vaut True)."
+   ],
+   "api": [
+    {
+     "sig": "bool(x)",
+     "does": "Convertit en booléen selon les règles de vérité.",
+     "takes": "n'importe quelle valeur.",
+     "returns": "`True` ou `False`.",
+     "effect": "Ne modifie rien."
+    },
+    {
+     "sig": "any(itérable)",
+     "does": "Teste si AU MOINS UN élément est vrai.",
+     "takes": "un itérable.",
+     "returns": "`True` ou `False` (`False` si vide).",
+     "effect": "Ne modifie rien."
+    },
+    {
+     "sig": "all(itérable)",
+     "does": "Teste si TOUS les éléments sont vrais.",
+     "takes": "un itérable.",
+     "returns": "`True` ou `False` (`True` si vide).",
+     "effect": "Ne modifie rien."
+    }
    ],
    "reminders": [
     "`bool(x)` convertit x en `True` ou `False`, selon les règles de vérité expliquées ci-dessous.",

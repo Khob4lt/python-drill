@@ -2,6 +2,59 @@
  "theme": "dict",
  "sections": [
   {
+   "id": "d-intro",
+   "title": "Qu'est-ce qu'un dictionnaire ?",
+   "goal": "Associer des valeurs à des noms pour retrouver une information directement par son nom : un annuaire (nom → numéro), un stock (produit → quantité), une fiche (champ → valeur).",
+   "how": [
+    "Un dictionnaire est une collection de PAIRES `clé: valeur`, écrite entre accolades : `{\"Ana\": 12, \"Léo\": 15}`.",
+    "On accède à une valeur par sa CLÉ, pas par une position : `notes[\"Ana\"]`. Comme un vrai dictionnaire où l'on cherche un mot pour lire sa définition.",
+    "Les clés sont UNIQUES et IMMUABLES (texte, nombre, tuple). Les valeurs peuvent être de n'importe quel type, y compris des listes ou d'autres dictionnaires.",
+    "Un dictionnaire est MODIFIABLE : on ajoute, change ou supprime des paires.",
+    "L'ordre d'insertion est conservé à l'affichage, mais il ne sert pas à accéder aux valeurs.",
+    "`{}` est le dictionnaire vide. Quand le choisir ? Dès qu'on cherche une valeur par un nom ou un identifiant plutôt que par une position."
+   ],
+   "api": [
+    {
+     "sig": "dict(...)",
+     "does": "Construit un nouveau dictionnaire.",
+     "takes": "rien (dictionnaire vide), un itérable de couples `(clé, valeur)`, ou des arguments nommés `dict(a=1, b=2)`.",
+     "returns": "un nouveau dictionnaire.",
+     "effect": "Ne modifie rien.",
+     "raises": "`ValueError` ou `TypeError` si les éléments ne sont pas des couples."
+    },
+    {
+     "sig": "len(x)",
+     "does": "Compte les éléments de x.",
+     "takes": "une collection : chaîne (caractères), liste, tuple, dictionnaire (paires), ensemble, range.",
+     "returns": "un entier (`int`) : 0 pour une collection vide.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si x n'a pas de longueur (un nombre, `None`)."
+    }
+   ],
+   "examples": [
+    {
+     "code": "notes = {\"Ana\": 12, \"Léo\": 15}\nprint(notes[\"Léo\"])",
+     "out": "15",
+     "note": "On lit la valeur associée à la clé \"Léo\"."
+    },
+    {
+     "code": "stock = {}\nstock[\"pommes\"] = 4\nprint(stock, len(stock))",
+     "out": "{'pommes': 4} 1",
+     "note": "Partir d'un dictionnaire vide et le remplir ; len compte les paires."
+    },
+    {
+     "code": "fiche = {\"nom\": \"Ana\", \"notes\": [12, 15]}\nprint(fiche[\"notes\"][1])",
+     "out": "15",
+     "note": "Une valeur peut être une liste : on enchaîne clé puis indice."
+    }
+   ],
+   "pitfalls": [
+    "`d[0]` ne donne pas « le premier élément » : 0 est lu comme une CLÉ (`KeyError` si elle n'existe pas)."
+   ],
+   "remember": "Dictionnaire = {clé: valeur} ; accès par clé ; clés uniques et immuables.",
+   "questions": []
+  },
+  {
    "id": "d-acces",
    "title": "Lire, ajouter, supprimer",
    "goal": "Retrouver une information à partir d'un nom plutôt que d'une position : le prix d'un produit, le téléphone d'un contact, la note d'un élève.",
@@ -58,6 +111,37 @@
     "`d.setdefault(clé, défaut)` : si la clé existe, renvoie sa valeur ; sinon, AJOUTE la clé avec `défaut` puis le renvoie. Utile pour regrouper : `d.setdefault(k, []).append(v)`.",
     "Pour compter, le motif classique est `d[x] = d.get(x, 0) + 1`. `collections.Counter` le fait tout seul : c'est un dictionnaire spécialisé qui renvoie 0 pour une clé absente au lieu de lever `KeyError`."
    ],
+   "api": [
+    {
+     "sig": "d.get(clé, défaut)",
+     "does": "Lit une valeur sans risque d'erreur.",
+     "takes": "`clé` ; `défaut` facultatif (`None` par défaut).",
+     "returns": "la valeur si la clé existe, sinon `défaut`.",
+     "effect": "Ne modifie pas d."
+    },
+    {
+     "sig": "d.pop(clé, défaut)",
+     "does": "Retire une paire et rend sa valeur.",
+     "takes": "`clé` ; `défaut` facultatif.",
+     "returns": "la valeur retirée (ou `défaut` si la clé est absente).",
+     "effect": "Modifie l'objet sur place.",
+     "raises": "`KeyError` si la clé est absente et qu'aucun défaut n'est donné."
+    },
+    {
+     "sig": "d.setdefault(clé, défaut)",
+     "does": "Lit une valeur, ou crée la clé si elle manque.",
+     "takes": "`clé` ; `défaut` (`None` par défaut).",
+     "returns": "la valeur existante, ou `défaut` après l'avoir ajouté.",
+     "effect": "Modifie d seulement si la clé était absente."
+    },
+    {
+     "sig": "Counter(itérable)",
+     "does": "Compte les occurrences (`from collections import Counter`).",
+     "takes": "un itérable : chaîne, liste...",
+     "returns": "un dictionnaire spécialisé élément → nombre d'occurrences ; une clé absente vaut 0.",
+     "effect": "Ne modifie rien."
+    }
+   ],
    "reminders": [
     "`index` et `find` sont des méthodes de séquences (listes, chaînes) : un dictionnaire ne les possède pas.",
     "`d.update(autre)` ajoute ou écrase les paires de `autre` (voir « Fusionner et partager »)."
@@ -108,6 +192,22 @@
     "`d.update(autre)` parcourt `autre` et applique `d[clé] = valeur` pour chaque paire : les nouvelles clés sont ajoutées, les clés existantes sont ÉCRASÉES par la nouvelle valeur.",
     "Comme pour les listes, une variable est une étiquette : `e = d` crée un second nom pour le MÊME dictionnaire. Toute modification via e se voit via d.",
     "`d.copy()` (ou `dict(d)`) crée un nouveau dictionnaire indépendant. La copie est superficielle : si une valeur est une liste, cette liste reste partagée."
+   ],
+   "api": [
+    {
+     "sig": "d.update(autre)",
+     "does": "Fusionne un autre dictionnaire dans d.",
+     "takes": "un dictionnaire (ou des couples clé-valeur).",
+     "returns": "`None`.",
+     "effect": "Modifie d : ajoute les nouvelles clés, écrase les valeurs des clés existantes."
+    },
+    {
+     "sig": "d.copy()",
+     "does": "Crée une copie superficielle.",
+     "takes": "aucun argument.",
+     "returns": "un NOUVEAU dictionnaire.",
+     "effect": "Ne modifie rien."
+    }
    ],
    "reminders": [
     "`append`, `extend` (listes) et `add` (ensembles) n'existent pas sur un dictionnaire : on ajoute avec `d[clé] = v` ou `update`."
@@ -189,6 +289,29 @@
     "`dict(zip(clés, valeurs))` construit un dictionnaire en appariant deux séquences.",
     "Les fonctions qui parcourent un dictionnaire (`sorted`, `max`, `min`, `list`) travaillent sur les CLÉS. Pour comparer selon les valeurs, on passe `key=d.get` : la clé renvoyée est celle dont la valeur est la plus grande (ou la plus petite).",
     "Pendant une boucle sur d, on peut modifier les VALEURS, mais pas ajouter ni supprimer de CLÉS : `RuntimeError`. Boucler sur `list(d)` (une copie des clés) si nécessaire."
+   ],
+   "api": [
+    {
+     "sig": "d.keys()",
+     "does": "Donne les clés.",
+     "takes": "aucun argument.",
+     "returns": "une « vue » des clés (à convertir avec `list` pour l'afficher comme une liste).",
+     "effect": "Ne modifie rien."
+    },
+    {
+     "sig": "d.values()",
+     "does": "Donne les valeurs.",
+     "takes": "aucun argument.",
+     "returns": "une vue des valeurs.",
+     "effect": "Ne modifie rien."
+    },
+    {
+     "sig": "d.items()",
+     "does": "Donne les paires.",
+     "takes": "aucun argument.",
+     "returns": "une vue de couples `(clé, valeur)`, à dépaqueter dans un `for k, v in ...`.",
+     "effect": "Ne modifie rien."
+    }
    ],
    "reminders": [
     "`range(n)` produit les entiers 0, 1, ..., n - 1 (la fin est exclue) ; `range(a, b)` va de a à b - 1.",

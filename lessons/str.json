@@ -2,6 +2,64 @@
  "theme": "str",
  "sections": [
   {
+   "id": "s-intro",
+   "title": "Qu'est-ce qu'une chaîne de caractères ?",
+   "goal": "Représenter du TEXTE dans un programme : un nom, un message à afficher, une ligne lue dans un fichier, ce que tape l'utilisateur.",
+   "how": [
+    "Une chaîne (type `str`, pour « string ») est une suite ORDONNÉE de caractères : lettres, chiffres, espaces, ponctuation, accents, emoji.",
+    "On la crée en écrivant le texte entre guillemets, simples ou doubles, au choix : `'bonjour'` et `\"bonjour\"` sont identiques. Les triples guillemets `\"\"\"...\"\"\"` permettent d'écrire sur plusieurs lignes.",
+    "Les guillemets changent tout : `\"12\"` est un TEXTE de deux caractères, `12` est un NOMBRE. On ne peut pas calculer avec `\"12\"` sans le convertir.",
+    "La chaîne vide `\"\"` ne contient aucun caractère. Certains caractères s'écrivent avec un antislash : `\\n` (retour à la ligne), `\\t` (tabulation), `\\\"` (guillemet dans la chaîne).",
+    "Deux propriétés guident tout le reste du thème : une chaîne est ORDONNÉE (chaque caractère a une position, son indice) et IMMUABLE (on ne la modifie jamais, on en fabrique une nouvelle).",
+    "`input()` renvoie toujours une chaîne, même si l'utilisateur tape un nombre."
+   ],
+   "api": [
+    {
+     "sig": "len(x)",
+     "does": "Compte les éléments de x.",
+     "takes": "une collection : chaîne (caractères), liste, tuple, dictionnaire (paires), ensemble, range.",
+     "returns": "un entier (`int`) : 0 pour une collection vide.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si x n'a pas de longueur (un nombre, `None`)."
+    },
+    {
+     "sig": "str(x)",
+     "does": "Convertit x en texte.",
+     "takes": "n'importe quelle valeur (nombre, liste, `None`...).",
+     "returns": "une chaîne qui représente x : `str(42)` donne `\"42\"`.",
+     "effect": "Ne modifie rien."
+    }
+   ],
+   "examples": [
+    {
+     "code": "s = \"Python\"\nprint(s, len(s))",
+     "out": "Python 6",
+     "note": "La chaîne contient 6 caractères."
+    },
+    {
+     "code": "print(type(\"12\").__name__, type(12).__name__)",
+     "out": "str int",
+     "note": "Avec guillemets : du texte (str). Sans : un entier (int)."
+    },
+    {
+     "code": "print(\"ligne 1\\nligne 2\")",
+     "out": "ligne 1\nligne 2",
+     "note": "\\n produit un retour à la ligne à l'affichage."
+    },
+    {
+     "code": "print(\"yth\" in \"python\")",
+     "out": "True",
+     "note": "in teste si un morceau de texte est présent."
+    }
+   ],
+   "pitfalls": [
+    "Oublier les guillemets : `print(bonjour)` cherche une variable nommée bonjour (`NameError`).",
+    "Confondre `\"12\"` (texte) et `12` (nombre) : `\"12\" + 1` lève `TypeError`."
+   ],
+   "remember": "str = texte entre guillemets ; ordonné (indices) ; immuable.",
+   "questions": []
+  },
+  {
    "id": "s-index",
    "title": "Indices et tranches",
    "goal": "Accéder à un caractère précis ou extraire un morceau d'une chaîne : la première lettre d'un nom, les 4 derniers chiffres d'un numéro, une extension de fichier.",
@@ -50,6 +108,15 @@
     "Pour « modifier » une variable, on remplace donc l'ancienne chaîne par la nouvelle : `s = s.upper()`. Le nom `s` désigne alors un autre objet.",
     "Pourquoi ce choix ? Une chaîne immuable peut être partagée sans risque et servir de clé de dictionnaire (voir le thème dict)."
    ],
+   "api": [
+    {
+     "sig": "s.replace(ancien, nouveau, n)",
+     "does": "Remplace un morceau de texte par un autre.",
+     "takes": "`ancien` et `nouveau` (chaînes) ; `n` facultatif : nombre maximal de remplacements, de gauche à droite (tous par défaut).",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie pas s (une chaîne est immuable)."
+    }
+   ],
    "examples": [
     {
      "code": "s = \"abc\"\ns.upper()\nprint(s)",
@@ -87,6 +154,30 @@
     "`split(sep, maxsplit)` s'arrête après `maxsplit` coupures ; le reste est laissé intact dans le dernier morceau.",
     "`strip()` retire les blancs aux deux extrémités (jamais au milieu). `lstrip()` à gauche seulement, `rstrip()` à droite seulement.",
     "`join` fait l'inverse de `split` : il colle les éléments d'une liste de chaînes. Il s'appelle sur le SÉPARATEUR : `\",\".join(liste)`. Le séparateur est placé ENTRE les éléments, pas après le dernier."
+   ],
+   "api": [
+    {
+     "sig": "s.split(sep, maxsplit)",
+     "does": "Découpe la chaîne en morceaux.",
+     "takes": "`sep` facultatif : le séparateur (sans lui, coupe sur les blancs, en les regroupant) ; `maxsplit` facultatif : nombre maximal de coupures.",
+     "returns": "une LISTE de chaînes.",
+     "effect": "Ne modifie pas s."
+    },
+    {
+     "sig": "s.strip(caractères)",
+     "does": "Retire des caractères aux deux extrémités (jamais au milieu).",
+     "takes": "`caractères` facultatif : les caractères à retirer (par défaut, tous les blancs : espaces, tabulations, retours à la ligne). `lstrip` : à gauche seulement ; `rstrip` : à droite seulement.",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie pas s."
+    },
+    {
+     "sig": "sep.join(itérable)",
+     "does": "Colle des chaînes en plaçant `sep` entre elles.",
+     "takes": "un itérable (liste, tuple...) dont TOUS les éléments sont des chaînes. La méthode s'appelle sur le séparateur.",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si un élément n'est pas une chaîne."
+    }
    ],
    "reminders": [
     "`len(x)` renvoie le nombre d'éléments de x : caractères d'une chaîne, éléments d'une liste, paires d'un dictionnaire.",
@@ -154,6 +245,38 @@
     "`startswith` et `endswith` testent le début ou la fin. Ils acceptent un tuple de possibilités : vrai si l'une d'elles correspond.",
     "`count(motif)` compte les occurrences en avançant APRÈS chaque occurrence trouvée : les occurrences qui se chevauchent ne sont pas comptées."
    ],
+   "api": [
+    {
+     "sig": "s.find(motif)",
+     "does": "Cherche la première occurrence d'un motif.",
+     "takes": "`motif` : une chaîne.",
+     "returns": "l'indice (`int`) du début de la première occurrence, ou -1 si absent.",
+     "effect": "Ne modifie rien."
+    },
+    {
+     "sig": "s.index(motif)",
+     "does": "Comme `find`, mais exige que le motif soit présent.",
+     "takes": "`motif` : une chaîne.",
+     "returns": "l'indice (`int`) de la première occurrence.",
+     "effect": "Ne modifie rien.",
+     "raises": "`ValueError` si le motif est absent."
+    },
+    {
+     "sig": "s.startswith(début)",
+     "does": "Teste par quoi commence la chaîne (`endswith` : par quoi elle finit).",
+     "takes": "une chaîne, ou un tuple de chaînes (vrai si l'une correspond).",
+     "returns": "un booléen : `True` ou `False`.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si on passe une liste au lieu d'un tuple."
+    },
+    {
+     "sig": "s.count(motif)",
+     "does": "Compte les occurrences d'un motif.",
+     "takes": "`motif` : une chaîne.",
+     "returns": "un `int`. Les occurrences qui se chevauchent ne sont pas comptées.",
+     "effect": "Ne modifie rien."
+    }
+   ],
    "examples": [
     {
      "code": "print(\"Python\".find(\"z\"))",
@@ -198,6 +321,29 @@
     "`title()` met une majuscule au début de CHAQUE mot ; `capitalize()` seulement à la première lettre de la chaîne (et passe le reste en minuscules).",
     "Comparer deux chaînes avec `<` ou `>` se fait caractère par caractère, de gauche à droite, comme dans un dictionnaire. Dès que deux caractères diffèrent, c'est leur code numérique (Unicode) qui décide.",
     "Dans ce codage, toutes les majuscules (A=65 ... Z=90) passent AVANT toutes les minuscules (a=97 ... z=122). D'où `\"B\" < \"a\"` vrai, et des tris où les mots en majuscule arrivent en tête."
+   ],
+   "api": [
+    {
+     "sig": "s.upper()",
+     "does": "Met tout en majuscules (`lower()` : tout en minuscules).",
+     "takes": "aucun argument.",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie pas s."
+    },
+    {
+     "sig": "s.title()",
+     "does": "Met une majuscule au début de chaque mot, le reste en minuscules.",
+     "takes": "aucun argument.",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie pas s."
+    },
+    {
+     "sig": "s.capitalize()",
+     "does": "Met une majuscule à la première lettre de la chaîne seulement, le reste en minuscules.",
+     "takes": "aucun argument.",
+     "returns": "une NOUVELLE chaîne.",
+     "effect": "Ne modifie pas s."
+    }
    ],
    "reminders": [
     "`s.swapcase()` inverse la casse de chaque lettre : les majuscules deviennent minuscules et inversement."
@@ -272,6 +418,16 @@
     "`*` avec un entier répète la chaîne : `\"ab\" * 3` donne `\"ababab\"`. Sans séparateur.",
     "Python ne convertit jamais automatiquement entre texte et nombre. `\"a\" + 1` est ambigu (concaténer ? additionner ?), donc Python refuse avec `TypeError`.",
     "Pour mélanger : convertir explicitement avec `str(1)`, ou utiliser une f-string. Dans l'autre sens, `int(\"5\")` transforme un texte en nombre."
+   ],
+   "api": [
+    {
+     "sig": "int(x)",
+     "does": "Convertit x en nombre entier.",
+     "takes": "une chaîne qui représente un entier (`\"42\"`, espaces autour tolérés) ou un nombre.",
+     "returns": "un `int`. Un décimal est tronqué vers zéro : `int(3.9)` donne 3.",
+     "effect": "Ne modifie rien.",
+     "raises": "`ValueError` si le texte n'est pas un entier (`\"abc\"`, `\"3.5\"`) ; `TypeError` pour un type non convertible (une liste)."
+    }
    ],
    "examples": [
     {

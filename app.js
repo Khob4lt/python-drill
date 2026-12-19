@@ -92,6 +92,13 @@ function themePage(name) {
 }
 
 // ---------- cours ----------
+// Fiche d'une fonction ou méthode : ce qu'elle fait, attend, renvoie, modifie, et ses erreurs.
+function apiCard(a) {
+  const row = (label, t) => (t ? `<dt>${label}</dt><dd>${rich(t)}</dd>` : "");
+  return `<div class="card"><code class="sig">${esc(a.sig)}</code><p>${rich(a.does)}</p><dl>
+    ${row("Attend", a.takes)}${row("Renvoie", a.returns)}${row("Effet", a.effect)}${row("Erreurs", a.raises)}</dl></div>`;
+}
+
 // Une section = un mini-cours : but, fonctionnement, exemples commentés, pièges, à retenir.
 function sectionHTML(sec) {
   const block = (cls, label, body) => `<div class="blk ${cls}"><h3>${label}</h3>${body}</div>`;
@@ -102,6 +109,7 @@ function sectionHTML(sec) {
   return `<section id="sec-${sec.id}"><h2>${esc(sec.title)}</h2>
     ${block("goal", "🎯 À quoi ça sert", `<p>${rich(sec.goal)}</p>`)}
     ${block("how", "⚙️ Comment ça marche", sec.how.map((t) => `<p>${rich(t)}</p>`).join(""))}
+    ${sec.api ? block("api", "🧰 Fonctions et méthodes", sec.api.map(apiCard).join("")) : ""}
     ${sec.reminders ? block("remind", "🔁 Rappels", `<ul>${sec.reminders.map((t) => `<li>${rich(t)}</li>`).join("")}</ul>`) : ""}
     ${block("ex", "💡 Exemples commentés", exs)}
     ${traps ? block("trap", "⚠️ Pièges", `<ul>${traps}</ul>`) : ""}

@@ -2,6 +2,44 @@
  "theme": "err",
  "sections": [
   {
+   "id": "e-intro",
+   "title": "Qu'est-ce qu'une erreur (exception) ?",
+   "goal": "Comprendre ce qui se passe quand Python « plante », pour lire ses messages comme des diagnostics plutôt que comme un échec.",
+   "how": [
+    "Quand Python ne peut pas exécuter une instruction (diviser par zéro, lire une clé absente...), il crée un objet appelé EXCEPTION qui décrit le problème, et interrompt le déroulement normal.",
+    "Chaque exception a un TYPE (son nom, comme `ValueError`), qui indique la famille du problème, et un MESSAGE qui donne les détails.",
+    "Si rien ne la gère, le programme s'arrête et affiche un « traceback » : le chemin qui a mené à l'erreur.",
+    "On peut aussi la GÉRER avec `try` / `except` : le programme réagit et continue (voir « Contrôle du flux avancé »).",
+    "Deux moments : avant l'exécution, Python vérifie la grammaire (`SyntaxError`) ; pendant l'exécution surviennent toutes les autres erreurs."
+   ],
+   "api": [
+    {
+     "sig": "type(x)",
+     "does": "Indique le type (la catégorie) de x.",
+     "takes": "n'importe quelle valeur.",
+     "returns": "le type lui-même (`str`, `int`, `list`...). `type(x).__name__` donne son nom sous forme de texte : `'int'`.",
+     "effect": "Ne modifie rien."
+    }
+   ],
+   "examples": [
+    {
+     "code": "try:\n    10 / 0\nexcept ZeroDivisionError as e:\n    print(type(e).__name__, \":\", e)",
+     "out": "ZeroDivisionError : division by zero",
+     "note": "Le type de l'erreur, puis son message."
+    },
+    {
+     "code": "print(\"avant\")\ntry:\n    int(\"x\")\nexcept ValueError:\n    print(\"erreur gérée\")\nprint(\"après\")",
+     "out": "avant\nerreur gérée\naprès",
+     "note": "Une erreur gérée n'arrête pas le programme."
+    }
+   ],
+   "pitfalls": [
+    "Ignorer le message : il dit presque toujours exactement quoi corriger."
+   ],
+   "remember": "Exception = type (la famille du problème) + message ; non gérée, elle arrête le programme.",
+   "questions": []
+  },
+  {
    "id": "e-lire",
    "title": "Lire un message d'erreur",
    "goal": "Comprendre en quelques secondes ce qui a planté et où, au lieu de relire tout le programme au hasard.",
@@ -115,6 +153,24 @@
     "Question à se poser : « Avec une autre valeur DU MÊME TYPE, cela marcherait-il ? » Si oui → `ValueError` (`int(\"12\")` marche). Si aucune valeur de ce type ne marcherait → `TypeError` (`len` d'aucun entier).",
     "Un message qui mentionne 'NoneType' signale presque toujours une variable qui vaut `None` par erreur, souvent le résultat d'une méthode qui modifie sur place (`sort`, `append`)."
    ],
+   "api": [
+    {
+     "sig": "int(x)",
+     "does": "Convertit x en nombre entier.",
+     "takes": "une chaîne qui représente un entier (`\"42\"`, espaces autour tolérés) ou un nombre.",
+     "returns": "un `int`. Un décimal est tronqué vers zéro : `int(3.9)` donne 3.",
+     "effect": "Ne modifie rien.",
+     "raises": "`ValueError` si le texte n'est pas un entier (`\"abc\"`, `\"3.5\"`) ; `TypeError` pour un type non convertible (une liste)."
+    },
+    {
+     "sig": "math.sqrt(x)",
+     "does": "Calcule la racine carrée (après `import math`).",
+     "takes": "un nombre positif ou nul.",
+     "returns": "un décimal (`float`).",
+     "effect": "Ne modifie rien.",
+     "raises": "`ValueError` si x est négatif."
+    }
+   ],
    "reminders": [
     "`math.sqrt(x)` (après `import math`) calcule la racine carrée de x."
    ],
@@ -202,6 +258,32 @@
     "`RecursionError` : une fonction s'appelle elle-même trop de fois (environ 1000), en général faute de condition d'arrêt.",
     "`StopIteration` : `next()` sur un itérateur épuisé. Une boucle `for` l'attrape toute seule pour s'arrêter.",
     "Toutes ces erreurs sont des « exceptions » rangées en familles : `except ImportError` attrape aussi `ModuleNotFoundError`, et `except Exception` attrape presque tout."
+   ],
+   "api": [
+    {
+     "sig": "open(chemin)",
+     "does": "Ouvre un fichier pour le lire.",
+     "takes": "le chemin du fichier (texte), relatif au dossier de lancement ou absolu.",
+     "returns": "un objet fichier, à lire puis fermer.",
+     "effect": "Ne modifie rien.",
+     "raises": "`FileNotFoundError` si le fichier n'existe pas."
+    },
+    {
+     "sig": "iter(x)",
+     "does": "Crée un itérateur sur x.",
+     "takes": "un itérable (liste, chaîne...).",
+     "returns": "un itérateur, qui fournit les éléments un par un.",
+     "effect": "Ne modifie rien.",
+     "raises": "`TypeError` si x n'est pas itérable."
+    },
+    {
+     "sig": "next(itérateur)",
+     "does": "Demande l'élément suivant.",
+     "takes": "un itérateur.",
+     "returns": "l'élément suivant.",
+     "effect": "Fait avancer l'itérateur.",
+     "raises": "`StopIteration` s'il n'y a plus d'élément."
+    }
    ],
    "reminders": [
     "`open(chemin)` ouvre un fichier (en lecture par défaut).",

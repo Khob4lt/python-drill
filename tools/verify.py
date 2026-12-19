@@ -97,7 +97,16 @@ def check_lessons(theme_file: str, qids: set[str], questions: dict | None = None
         return 1
     bad = 0
     covered = []
+    first = json.loads(path.read_text())["sections"][0]
+    if not first["id"].endswith("-intro"):
+        print(f"[{theme_file}] le cours doit commencer par une section d'introduction (id en -intro)")
+        bad += 1
     for sec in json.loads(path.read_text())["sections"]:
+        for a in sec.get("api", []):
+            for field in ("sig", "does", "takes", "returns"):
+                if not a.get(field):
+                    print(f"[{sec['id']}] fiche {a.get('sig', '?')} : champ manquant {field}")
+                    bad += 1
         for field in ("goal", "how", "remember"):
             if not sec.get(field):
                 print(f"[{sec['id']}] champ de cours manquant : {field}")
@@ -116,7 +125,8 @@ def check_lessons(theme_file: str, qids: set[str], questions: dict | None = None
                 bad += 1
         # une question ne doit utiliser que des fonctions expliquées dans sa section (bloc Rappels compris)
         text = " ".join([sec.get("goal", ""), *sec.get("how", []), *sec.get("reminders", []),
-                         *sec.get("pitfalls", []), sec.get("remember", "")] + [e.get("note", "") for e in sec["examples"]])
+                         *sec.get("pitfalls", []), sec.get("remember", "")]
+                        + ["`%s` %s %s %s" % (a["sig"], a["does"], a["takes"], a["returns"]) for a in sec.get("api", [])] + [e.get("note", "") for e in sec["examples"]])
         for qid in sec["questions"]:
             q = (questions or {}).get(qid)
             if not q:
