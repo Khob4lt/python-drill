@@ -57,3 +57,4 @@ h3 { font-size: 14px; margin: 0 0 6px; color: var(--dim); text-transform: upperc
 .why p { margin: 0 0 8px; line-height: 1.5; } .why p:last-child { margin-bottom: 0; }
 .why p:first-child code { white-space: pre; display: inline-block; vertical-align: top; }
 .blk.remind { border-left: 4px solid var(--dim); padding-left: 12px; }
+pre.expect { color: var(--ok); }

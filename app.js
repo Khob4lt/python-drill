@@ -152,6 +152,7 @@ function ask(s, q) {
     <div class="top"><span>${s.done}/${s.total}</span><button id="quit" aria-label="Quitter">✕</button></div>
     <p class="prompt">${prompt}</p>
     <pre>${esc(q.code)}</pre>
+    ${q.type === "blank" ? `<p class="prompt">Ce code doit afficher :</p><pre class="expect">${esc(q.result)}</pre>` : ""}
     <div id="choices">${order.map((o, i) => `<button class="choice" data-i="${i}">${esc(o.c)}</button>`).join("")}</div>
     <div id="after"></div>`;
   document.getElementById("quit").onclick = home;
